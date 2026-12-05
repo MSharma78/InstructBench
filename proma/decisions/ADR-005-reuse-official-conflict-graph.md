@@ -1,7 +1,5 @@
 # ADR-005 — Reuse official IFEval INSTRUCTION_CONFLICTS (+2 implicit edges)
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** TASK-003
 
 ## Context

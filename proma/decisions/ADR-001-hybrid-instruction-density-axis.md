@@ -1,7 +1,5 @@
 # ADR-001 — Hybrid instruction-density axis
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** EPIC-01, TASK-011
 
 ## Context

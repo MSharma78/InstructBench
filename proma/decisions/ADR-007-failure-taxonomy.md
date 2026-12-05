@@ -1,7 +1,5 @@
 # ADR-007 — Separate generation-failure taxonomy from instruction failures
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** TASK-008, TASK-009
 
 ## Context

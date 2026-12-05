@@ -1,7 +1,5 @@
 # ADR-008 — Variance via fresh topics, not temperature
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** TASK-005, TASK-008
 
 ## Context

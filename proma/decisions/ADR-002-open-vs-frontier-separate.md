@@ -1,7 +1,5 @@
 # ADR-002 — Open-weight and frontier models analyzed separately
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** EPIC-03, TASK-013
 
 ## Context

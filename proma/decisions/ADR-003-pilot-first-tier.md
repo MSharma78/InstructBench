@@ -1,7 +1,5 @@
 # ADR-003 — Pilot-first scaling tier
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** EPIC-02
 
 ## Context

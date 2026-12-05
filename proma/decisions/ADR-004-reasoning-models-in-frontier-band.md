@@ -1,7 +1,5 @@
 # ADR-004 — Reasoning models mixed into the frontier band
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** IN-002, TASK-013
 
 ## Context

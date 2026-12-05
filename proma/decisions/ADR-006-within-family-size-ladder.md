@@ -1,7 +1,5 @@
 # ADR-006 — Within-family dense ladder as primary size axis
 
-- **Date:** 2026-06-28
-- **Status:** accepted
 - **Related:** TASK-010, TASK-013
 
 ## Context
