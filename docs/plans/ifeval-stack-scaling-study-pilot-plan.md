@@ -181,25 +181,20 @@ swap if Meta-Instruct becomes available.
 Pilot grid: **8 models × k∈{1,2,3,5,8,13} × 50 prompts × 1 instantiation ≈ 2,400
 calls**. Per-model volume is 300 calls, so even Opus stays within the $5–15 band.
 
-MoE models (Qwen3-30B-A3B, Nemotron, gpt-oss) and the total-vs-active-param
-analysis are **deferred to Mid/Full**.
+MoE models (MoE means "Mixture of Experts". The model has many small parts, called experts, and it uses only a few of them for each word) (Qwen3-30B-A3B, Nemotron, gpt-oss) and the total-vs-active-param analysis are **deferred to Mid/Full**.
 
 ## System-Wide Impact
 
-- **Interaction graph:** `build_dataset` is the new upstream dependency; `score`
-  and `analyze` now consume per-instruction rows, so `compare.py` (old 4-metric
-  table) becomes a thin legacy view or is retired.
-- **Error propagation:** generation failures must flow as *tagged* rows all the
-  way to `analyze`, never silently dropped (the prior bug). Scoring must tolerate
-  `None`/truncated responses without crashing.
-- **State lifecycle:** JSONL append-cache means a crashed `generate` resumes;
-  `build_dataset` must be deterministic (seeded) so resumed runs match prompts.
-- **API surface parity:** the old single-axis path (`compare.py`) and the new grid
-  path should share `config.MODELS`; keep one model registry.
-- **Integration scenarios:** (1) synthetic k≤3 vs native IFEval agreement; (2) a
-  hand-written "perfect" response passes all `k` checks (composition sanity); (3)
-  a `None` response yields k tagged failures, not a crash; (4) truncated response
-  is flagged, not counted as a clean instruction miss.
+How the new code affects the rest of the project, and what can break:
+
+- **Interaction.** The new files depend on each other in a chain: `build_dataset` → `generate` → `score` → `analyze`. `score` and `analyze` work with one row per instruction.
+- **Errors.** Empty answers and API errors must pass through every step with their label. They must never be skipped, which was the Stage 1 bug. `score` must not crash on an empty or cut-off answer.
+- **Resume.** If `generate` crashes, it continues where it stopped. So `build_dataset` must make the same prompts on every build (fixed seed).
+- **Tests.** 4 checks that the pieces work together:
+  1. At k=1 to 3, our new prompts score about the same as real IFEval prompts.
+  2. A perfect hand-written answer passes all k checks.
+  3. An empty answer gives k labeled fails, not a crash.
+  4. A cut-off answer gets a "cut off" label, not a normal instruction fail.
 
 ## Acceptance Criteria
 
