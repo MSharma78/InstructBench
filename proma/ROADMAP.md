@@ -28,7 +28,7 @@
 - **exit_criteria:**
   - [ ] `generate.py` records failure_class/finish_reason/usage; scales max_tokens with k; resumes from cache
   - [ ] `score.py` emits per-instruction rows incl. gen_failure + position_index; langdetect seeded
-  - [ ] Pilot grid run complete (10 models × k∈{1,2,3,5,8,13} × 50 prompts)
+  - [ ] Pilot grid run complete (8 models × k∈{1,2,3,5,8,13} × 50 prompts)
   - [ ] Synthetic k≤3 agrees with native IFEval within pre-registered margin; failure rates reported per model
 - **blocked_by:** EPIC-01
 - **blocks:** EPIC-03

@@ -1,7 +1,5 @@
 ---
 title: "IFEval-Stack: Instruction-Density × Model-Size Scaling Study (Pilot)"
-type: feat
-status: active
 origin: docs/brainstorms/instruction-density-scaling-study-brainstorm.md
 ---
 
@@ -17,7 +15,7 @@ of instructions followed) plus a fitted **instruction-capacity scaling law
 `k*(N)`** — the constraint count at which a model of `N` parameters collapses
 below a pass-rate floor. Aimed at a publishable paper.
 
-This plan covers the **Pilot tier** only (≈3,000 API calls, $5–15): prove the
+This plan covers the **Pilot tier** only (≈2,400 API calls, $5–15): prove the
 method end-to-end and produce a draft phase diagram before committing to the Mid
 / Full tiers (see brainstorm: docs/brainstorms/instruction-density-scaling-study-brainstorm.md).
 
@@ -34,13 +32,13 @@ inflated its rank. A rigorous study must (a) push `k` well beyond 3 with
 ### Novelty (must be defended — two close competitors exist)
 
 - **ManyIFEval / "Curse of Instructions"** (Harada et al., ICLR 2025,
-  OpenReview R6q67CDBCH): derives prompt-level accuracy `P(k) = p^k`, but caps at
+  [paper](https://openreview.net/forum?id=R6q67CDBCH)): derives prompt-level accuracy `P(k) = p^k`, but caps at
   `k≤10` and **has no model-size axis** (one variant per family).
-- **IFScale** (Jaroslawicz et al., 2025, arXiv:2507.11538): sweeps keyword density
+- **IFScale** (Jaroslawicz et al., 2025, [paper](https://arxiv.org/abs/2507.11538)): sweeps keyword density
   10→500 and finds three degradation patterns, but uses **frontier API models
   only** (no parameter ladder, opaque sizes), a **single keyword-only domain**,
   and derives **no capacity law**.
-- **"256 LLMs"** (arXiv:2510.18892): finds size does *not* cleanly correlate with
+- **"256 LLMs"** ([paper](https://arxiv.org/abs/2510.18892)): finds size does *not* cleanly correlate with
   IF — but uses only `k=1`, so it cannot separate per-constraint failure from
   multi-constraint load.
 
@@ -82,7 +80,7 @@ instruct_bench/
 ├── build_dataset.py     # NEW: produce datasets/ifeval_stack_<tier>.jsonl (k-grid)
 ├── generate.py          # CHANGED: grid loop, failure taxonomy, max_tokens(k)
 ├── score.py             # CHANGED: per-instruction pass lists, failure-aware
-├── analyze.py           # CHANGED: per-(model,k) aggregates, Wilson CIs, k*, GLMM
+├── analyze.py           # NEW: per-(model,k) aggregates, Wilson CIs, k*, GLMM
 ├── figures.py           # NEW: heatmap, scaling curves, capacity, serial-position
 └── run_pilot.py         # NEW: orchestrates build→generate→score→analyze→figures
 ```
@@ -101,34 +99,19 @@ analyze.py → scores/cells.csv (model×k aggregates + Wilson CI + clustered SE)
 figures.py → figures/*.{png,pdf}  (phase-diagram heatmap, scaling curves, k* law, serial-position)
 ```
 
-### Composition & Conflict Handling (the methodological core)
+### Composition & Conflict Handling (how we build each prompt)
 
-- **Reuse the official conflict graph.** Load `INSTRUCTION_CONFLICTS` from
-  `instructions_registry.py` (after its `conflict_make` symmetry closure). Add the
-  two implicit edges the research flagged: `startend:end_checker ↔
-  detectable_content:postscript`, and `change_case:english_lowercase ↔
-  detectable_format:multiple_sections`.
-- **Solo/dominant atoms excluded from stacking:** `detectable_format:constrained_response`
-  (conflicts with *everything*), and treat `json_format`, `combination:two_responses`,
-  `combination:repeat_prompt` as solo-only (they fix the whole output). These are
-  valid at `k=1` but never composed.
-- **Sampling algorithm (greedy CSP):** to build a `k`-set, shuffle candidate
-  atoms (seeded RNG), add one at a time, rejecting any that conflicts with the
-  chosen set; also reject jointly-infeasible parameterizations (e.g.
-  `number_words` lower bound vs a tiny `number_sentences` upper bound; overlapping
-  `keywords`/`forbidden_words`). If a target `k` is infeasible from the
-  compatibility graph's max clique, **log the achieved k and cap** — never emit an
-  impossible set. (Note: max compatible `k` is bounded by the graph; verify the
-  ceiling during Phase 1 — likely ~12–18 before forced conflicts.)
-- **Determinism:** set `langdetect.DetectorFactory.seed = 0` before any scoring
-  (3 atoms — `response_language`, `english_capital`, `english_lowercase` — depend
-  on it). Fix a global RNG seed for atom/param/topic sampling.
-- **Fresh topics** from `topics.py` (≥60 tasks not drawn from IFEval) → variance
-  via re-instantiation across topics, not temperature. Mitigates contamination.
-- **Validity cross-check (k≤3):** synthetic `k≤3` prompts must score within a
-  small margin of native IFEval for the same models; a systematic gap signals a
-  composition bug. This is the brainstorm's "hybrid axis" cross-check
-  (see brainstorm).
+- **Clash list.** Some instructions cannot go together, for example "all lowercase" and "all uppercase". Google already has a list of these clashes (`INSTRUCTION_CONFLICTS` in `instructions_registry.py`). We use it and add 2 clashes it misses:
+  - "end with this phrase" (`startend:end_checker`) and "add a P.S. at the end" (`detectable_content:postscript`)
+  - "all lowercase" (`change_case:english_lowercase`) and "use sections named SECTION 1, SECTION 2" (`detectable_format:multiple_sections`)
+- **Solo-only instructions.** Some instructions control the whole answer, so they cannot mix with others. We use them only at k=1:
+  - `detectable_format:constrained_response` (clashes with everything)
+  - `detectable_format:json_format`, `combination:two_responses`, `combination:repeat_prompt`
+- **How a k-set gets picked.** Shuffle the instructions, then add them one at a time. Skip any instruction that clashes with one already picked. Also skip number settings that cannot both be true, for example "at least 300 words" with "at most 2 sentences", or the same word as "must use" and "must not use". If no valid set of size k exists, use the biggest valid size and log it. Never make a prompt that is impossible to pass. The biggest possible k is probably 12–18. We check this in Phase 1.
+- **Same result every run.** Set `langdetect.DetectorFactory.seed = 0` and `random.seed(0)` before each check. Use a fixed seed when picking instructions, settings, and topics.
+- **Letters only (Stage 1 lesson).** For `keywords:letter_frequency`, pick only a–z. Google's checker picks a random letter for anything else, for example `#` or `!`.
+- **New topics.** `topics.py` holds 60 or more writing topics that are not from IFEval. Variety comes from different topics, not from randomness. New topics also mean the models did not see these prompts in training.
+- **Check against real IFEval (k≤3).** At k=1 to 3, our new prompts must score within ±5 points of real IFEval prompts for the same models. A bigger gap means the prompt builder has a bug.
 
 ### Generation: failure taxonomy + token budget
 
@@ -187,7 +170,7 @@ failed **but tagged**, so analysis can report both "IF on valid responses" and
 
 ## Pilot Model Grid (exact OpenRouter IDs)
 
-**Open-weight dense ladder (8)** — anchored by a 5-point *within-family* Llama 3.x
+**Open-weight dense ladder (6)** — anchored by a 5-point *within-family* Llama 3.x
 line (gold standard for isolating size):
 
 | Model | OpenRouter ID | Params (dense) | $/M in–out | Role |
@@ -197,8 +180,6 @@ line (gold standard for isolating size):
 | Llama 3.1 8B | `meta-llama/llama-3.1-8b-instruct` | 8B | 0.02–0.03 | Llama line |
 | Llama 3.3 70B | `meta-llama/llama-3.3-70b-instruct` | 70B | 0.1–0.32 | Llama line |
 | Hermes 3 405B | `nousresearch/hermes-3-llama-3.1-405b` | 405B | 1–1 | Llama line\* |
-| Qwen3 14B | `qwen/qwen3-14b` | 14B | 0.1–0.24 | cross-family |
-| Qwen3 32B | `qwen/qwen3-32b` | 32B | 0.08–0.28 | cross-family |
 | Gemma 3 27B | `google/gemma-3-27b-it` | 27B (dense) | 0.08–0.16 | cross-family |
 
 \*Hermes-3 is a finetune of Llama-3.1-405B (Meta's own 405B-Instruct isn't on the
@@ -212,8 +193,8 @@ swap if Meta-Instruct becomes available.
 | GPT-5.1 | `openai/gpt-5.1` | 1.25–10 |
 | Claude Opus 4.8 | `anthropic/claude-opus-4.8` | 5–25 |
 
-Pilot grid: **10 models × k∈{1,2,3,5,8,13} × 50 prompts × 1 instantiation ≈ 3,000
-calls**. Per-model volume is 300 calls, so even Opus stays within the $5–15 band.
+Pilot grid: **8 models × k∈{1,2,3,5,8,13} × 50 prompts × 1 instantiation ≈ 2,400
+calls**. Qwen3 14B and 32B were dropped from the pilot (ADR-009). Per-model volume is 300 calls, so even Opus stays within the $5–15 band.
 MoE models (Qwen3-30B-A3B, Nemotron, gpt-oss) and the total-vs-active-param
 analysis are **deferred to Mid/Full**.
 
@@ -294,6 +275,25 @@ analysis are **deferred to Mid/Full**.
 - **Phase 3 — Analysis + figures:** `analyze.py` (Wilson, clustered SE, k* fit,
   optional GLMM) + `figures.py`; produce draft phase diagram. *Gate:* decide
   Mid/Full scale-up.
+
+### Work Chunks
+
+The 3 phases, cut into 9 small steps. All new code goes in `stage2/`.
+
+**Phase 1: Foundations (no cost)**
+1. Instruction list: collect the IFEval instruction types we can reuse.
+2. Clash list: mark the instruction pairs that cannot go together.
+3. Prompt builder: pick k instructions that do not clash, and add a topic.
+4. Build the dataset: make 50 prompts for each k and check them.
+
+**Phase 2: Run and score**
+5. Small test run: a few prompts on 1 or 2 cheap models.
+6. Full pilot run: 8 models × 6 k-levels × 50 prompts.
+7. Score: run Google's checkers on every answer.
+
+**Phase 3: Analyze**
+8. Analyze: find the k where each model breaks.
+9. Charts and report.
 
 ## Future Considerations
 - Scale to Mid/Full (more models, MoE total-vs-active analysis, 3× repeats, k→30).
