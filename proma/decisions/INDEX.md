@@ -10,4 +10,3 @@
 | ADR-006 | Within-family dense ladder as primary size axis | TASK-010, TASK-013 |
 | ADR-007 | Separate generation-failure taxonomy from instruction failures | TASK-008, TASK-009 |
 | ADR-008 | Variance via fresh topics, not temperature (temp=0) | TASK-005, TASK-008 |
-| ADR-009 | Pilot uses 8 models: drop Qwen3 14B and 32B | TASK-010, ADR-006 |

@@ -179,7 +179,8 @@ swap if Meta-Instruct becomes available.
 | Claude Opus 4.8 | `anthropic/claude-opus-4.8` | 5–25 |
 
 Pilot grid: **8 models × k∈{1,2,3,5,8,13} × 50 prompts × 1 instantiation ≈ 2,400
-calls**. Qwen3 14B and 32B were dropped from the pilot (ADR-009). Per-model volume is 300 calls, so even Opus stays within the $5–15 band.
+calls**. Per-model volume is 300 calls, so even Opus stays within the $5–15 band.
+
 MoE models (Qwen3-30B-A3B, Nemotron, gpt-oss) and the total-vs-active-param
 analysis are **deferred to Mid/Full**.
 
