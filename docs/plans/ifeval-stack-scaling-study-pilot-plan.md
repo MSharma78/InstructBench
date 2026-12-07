@@ -202,17 +202,17 @@ Checks that the results can be trusted.
 
 ## Risks & Mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| Composition produces impossible constraint sets → artificially low scores | Reuse official conflict graph + 2 implicit edges; 1,000-set reference-response test; k≤3 native cross-check |
-| Max compatible `k` ceiling < 30 | Verify ceiling in Phase 1; cap k-levels to what the graph supports; document |
-| Generation failures mis-scored (Qwen `None` trap) | Failure taxonomy, tagged rows, dual reporting |
-| Truncation fails length constraints spuriously | `max_tokens(k)`; flag `finish_reason=="length"` |
-| `langdetect` nondeterminism | `DetectorFactory.seed = 0` |
-| temp=0 ≠ deterministic on served models (arXiv:2408.04667) | Report caveat; for headline cells optionally 3× repeat at Mid/Full |
-| Reviewer: "ManyIFEval/IFScale already did this" | Position on size-axis + k*(N) law + open ladder + full-atom vocab; cite & differentiate explicitly |
-| Contamination (IFEval in training data) | Fresh non-IFEval topics; report native-vs-synthetic delta |
-| Cost overrun from reasoning tokens | Usage logging + spend ceiling; pilot volume tiny |
+What can go wrong, and how we stop it:
+
+1. **Impossible prompts give low scores.** Fix: the clash list, the 1,000-set test, and the check against real IFEval.
+2. **k cannot go as high as 30.** Fix: find the highest possible k in Phase 1, and cap there.
+3. **Empty answers scored wrong (the Qwen trap).** Fix: error labels, and report both scores.
+4. **A cut-off answer fails a length rule.** Fix: the token limit grows with k, and cut-off answers get a label.
+5. **The language checker gives different results each run.** Fix: a fixed seed.
+6. **Models give slightly different answers even at temperature 0** ([paper](https://arxiv.org/abs/2408.04667)). Fix: say so in the report. At mid/full, run the key prompts 3 times.
+7. **Reviewers say "this was already done".** Fix: show what is new (sizes + k together) and cite the 3 papers.
+8. **Models saw IFEval in training.** Fix: new topics that are not from IFEval.
+9. **Thinking models use many tokens, so cost goes up.** Fix: log the cost and stop at $20.
 
 ## Implementation Phases
 
