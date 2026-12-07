@@ -136,37 +136,22 @@ loose_pass, gen_failure`. A `gen_failure` response marks all its instructions
 failed **but tagged**, so analysis can report both "IF on valid responses" and
 "real-world incl. failures" (mirrors the corrected report).
 
-### Statistics (grounded in research)
+### Statistics (how we read the results)
 
-- **Per-cell CIs:** Wilson score interval
-  (`statsmodels.stats.proportion.proportion_confint(method='wilson')`).
-- **Clustered SE** for model comparisons (instructions cluster within prompt):
-  Miller 2024 (arXiv:2411.00640) — `statsmodels` OLS `cov_type='cluster'`,
-  `groups=prompt_id`. Report alongside naive SE.
-- **GLMM** (secondary, paper-grade): `pass ~ log(size) + k + (1|instruction_type)
-  + (1|topic) + (1|prompt_id)` via `bambi`/`pymc` (Bernoulli/logit). Reports which
-  variance dominates (instruction type vs topic).
-- **Scaling fit:** 4-param sigmoid `Acc(N) = L + (U−L)/(1+exp(−s·(logN−logN₀)))`
-  via `scipy.optimize.curve_fit`; **capacity `k*`** = k where all-pass crosses
-  τ=0.5, with delta-method (or bootstrap) CI.
-- **Metric caution** (Schaeffer et al. 2304.15004): report the **continuous**
-  instruction-level fraction as primary (avoids fake "emergence"); report binary
-  all-pass as secondary and note `all_pass ≈ p^k` as an independence diagnostic
-  (directly engages ManyIFEval's `P(k)=p^k`).
-- **Serial-position** (Liu et al. lost-in-the-middle): normalized position
-  `(j−1)/(k−1)`, bucketed; quadratic-vs-flat LR test for a U-shape. Secondary
-  result.
+1. **Wilson interval (error range).** We test only 50 prompts, so a score like 80% is not exact. This gives a range, for example "between 67% and 89%". Tool: `statsmodels.stats.proportion.proportion_confint(method='wilson')`.
+2. **Clustered SE (fair error range).** The instructions in one prompt are not independent. If a model fails a prompt, it often fails several instructions in it. This method corrects the ranges for that. Tool: `statsmodels` OLS with `cov_type='cluster'`, `groups=prompt_id` (Miller 2024, [paper](https://arxiv.org/abs/2411.00640)). Also report the normal range next to it.
+3. **GLMM (optional).** A bigger model of the results. It tells you what matters most: model size, k, instruction type, or topic. Formula: `pass ~ log(size) + k + (1|instruction_type) + (1|topic) + (1|prompt_id)`. Tool: `bambi`/`pymc`.
+4. **Scaling fit and k\*.** Draw a smooth S-shaped curve through the scores (`scipy.optimize.curve_fit`, formula `Acc(N) = L + (U−L)/(1+exp(−s·(logN−logN₀)))`). Then find **k\***, the k where a model drops below 50% of prompts fully passed (τ = 0.5). Give k\* an error range too (bootstrap).
+5. **Main score: % of instructions followed.** This score changes smoothly. A strict "all instructions passed" score can drop suddenly and mislead you (Schaeffer et al., [paper](https://arxiv.org/abs/2304.15004)). Report "all passed" as the second score. Also check the ManyIFEval idea that all-pass ≈ (single pass rate)^k.
+6. **Position in the list.** Does a model forget the instructions in the middle of the list more than the ones at the start or end? (Liu et al., "lost in the middle".) Position = `(j−1)/(k−1)`, from 0 (first) to 1 (last).
 
 ### Figures
 
-1. **Phase-diagram heatmap (headline):** rows = models sorted by size, cols = k,
-   cell = instruction-level fraction; diverging colormap centered at 0.5.
-2. **Scaling curves (Fig 1, open-weight):** fraction vs log(params), one line per
-   k, Wilson CI bands; within-family Llama line emphasized.
-3. **Capacity law:** `k*(N)` vs log(params) with fit + CI.
-4. **Frontier overlay (Fig 2):** closed models (sizes unknown) as a band over the
-   open-weight curve; reasoning models marked (confound caveat in caption).
-5. **Serial-position profiles** per model size bucket.
+1. **Heatmap (main figure).** A colored grid. Each row is a model, from smallest to biggest. Each column is a k (1, 2, 3, 5, 8, 13). Each box shows the % of instructions that model followed at that k, as a color. It shows at a glance where models start to fail. The color turns at 50%.
+2. **Size curves (open models).** The x-axis is model size, and the y-axis is the % of instructions followed. There is one line for each k. It shows if bigger models follow more instructions, and if the gain gets smaller at high k. A shaded band around each line shows the error range. The Llama models are drawn bold, because they are one family in many sizes.
+3. **Capacity chart.** The x-axis is model size, and the y-axis is k\*, the number of instructions a model can follow before it breaks. One point per model, with a fitted line. This is the main result: "a model of size N can follow about k instructions."
+4. **Paid models (frontier).** GPT-5.1 and Claude Opus 4.8 drawn on top of the open-model curve. Their sizes are not public, so they appear as a band. It shows which open-model size they act like.
+5. **Position in the list.** For each size group: does the model miss the instructions at the start, the middle, or the end of the list more often?
 
 ## Pilot Model Grid (exact OpenRouter IDs)
 
