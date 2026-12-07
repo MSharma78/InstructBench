@@ -7,40 +7,20 @@ origin: docs/brainstorms/instruction-density-scaling-study-brainstorm.md
 
 ## Overview
 
-Extend the existing IFEval harness (`Instruct-Bench`) into a controlled scaling
-study that measures how instruction-following degrades as the **number of
-simultaneous constraints `k`** grows, and how that degradation **scales with
-model size**. The headline artifact is a 2D phase diagram (model × k → fraction
-of instructions followed) plus a fitted **instruction-capacity scaling law
-`k*(N)`** — the constraint count at which a model of `N` parameters collapses
-below a pass-rate floor. Aimed at a publishable paper.
+Extend the existing IFEval harness (`Instruct-Bench`) into a controlled scaling study that measures how instruction-following degrades as the **number of simultaneous constraints `k`** grows, and how that degradation **scales with model size**. The headline artifact is 2D phase diagram (model × k → fraction of instructions followed) plus a fitted **instruction-capacity scaling law `k*(N)`** — the constraint count at which a model of `N` parameters collapses below a pass-rate floor. Aimed at a publishable paper.
 
-This plan covers the **Pilot tier** only (≈2,400 API calls, $5–15): prove the
-method end-to-end and produce a draft phase diagram before committing to the Mid
-/ Full tiers (see brainstorm: docs/brainstorms/instruction-density-scaling-study-brainstorm.md).
+This plan covers the **Pilot tier** only (≈2,400 API calls, $5–15): prove the method end-to-end and produce a draft phase diagram before committing to the Mid / Full tiers (see brainstorm: docs/brainstorms/instruction-density-scaling-study-brainstorm.md).
 
 ## Problem Statement / Motivation
 
-Native IFEval prompts carry only 1–3 constraints, so they cannot answer "how many
-instructions can a model follow at once, and does that capacity grow with size?"
-The corrected prior report in this repo also exposed a measurement trap: Qwen
-returned `None` for ~40% of prompts, and naively scoring only valid responses
-inflated its rank. A rigorous study must (a) push `k` well beyond 3 with
-*verifiable* constraints, (b) span a clean parameter ladder, and (c) separate
-**generation failures** from **instruction failures**.
+Native IFEval prompts carry only 1–3 constraints, so they cannot answer "how many instructions can a model follow at once, and does that capacity grow with size?" The corrected prior report in this repo also exposed a measurement trap: Qwen returned `None` for ~40% of prompts, and naively scoring only valid responses inflated its rank. A rigorous study must (a) push `k` well beyond 3 with
+*verifiable* constraints, (b) span a clean parameter ladder, and (c) separate **generation failures** from **instruction failures**.
 
 ### Novelty (must be defended — two close competitors exist)
 
-- **ManyIFEval / "Curse of Instructions"** (Harada et al., ICLR 2025,
-  [paper](https://openreview.net/forum?id=R6q67CDBCH)): derives prompt-level accuracy `P(k) = p^k`, but caps at
-  `k≤10` and **has no model-size axis** (one variant per family).
-- **IFScale** (Jaroslawicz et al., 2025, [paper](https://arxiv.org/abs/2507.11538)): sweeps keyword density
-  10→500 and finds three degradation patterns, but uses **frontier API models
-  only** (no parameter ladder, opaque sizes), a **single keyword-only domain**,
-  and derives **no capacity law**.
-- **"256 LLMs"** ([paper](https://arxiv.org/abs/2510.18892)): finds size does *not* cleanly correlate with
-  IF — but uses only `k=1`, so it cannot separate per-constraint failure from
-  multi-constraint load.
+- **ManyIFEval / "Curse of Instructions"** (Harada et al., ICLR 2025,(https://openreview.net/forum?id=R6q67CDBCH)): derives prompt-level accuracy `P(k) = p^k`, but caps at `k≤10` and **has no model-size axis** (one variant per family).
+- **IFScale** (Jaroslawicz et al., 2025, (https://arxiv.org/abs/2507.11538)): sweeps keyword density 10→500 and finds three degradation patterns, but uses **frontier API models only** (no parameter ladder, opaque sizes), a **single keyword-only domain**, and derives **no capacity law**.
+- **"256 LLMs"** (https://arxiv.org/abs/2510.18892): finds size does *not* cleanly correlate with IF — but uses only `k=1`, so it cannot separate per-constraint failure from multi-constraint load.
 
 **Our open gap:** the *joint* experiment — a dense, controlled **open-weight
 parameter ladder (1B→405B)** crossed with a `k`-sweep up to 30 using the **full
