@@ -179,31 +179,21 @@ How the new code affects the rest of the project, and what can break:
 ## Acceptance Criteria
 
 ### Functional
-- [ ] `instructions/conflict.py` loads official `INSTRUCTION_CONFLICTS` + 2 implicit
-  edges; unit test asserts known conflicts (e.g. `english_capital` vs `english_lowercase`).
-- [ ] `compose.py` emits valid IFEval-schema records; for 1,000 sampled `k`-sets, a
-  programmatically-constructed reference response passes **all** their checkers
-  (proves no impossible sets). `constrained_response`/`json_format`/`two_responses`/
-  `repeat_prompt` never appear at k>1.
-- [ ] `build_dataset.py` produces `datasets/ifeval_stack_pilot.jsonl`, deterministic
-  under fixed seed; logs the achieved max-`k` ceiling.
-- [ ] `generate.py` records `failure_class`, `finish_reason`, `usage`; scales
-  `max_tokens` with k; resumes from cache.
-- [ ] `score.py` outputs per-instruction rows incl. `gen_failure` + `position_index`;
-  `langdetect` seeded.
-- [ ] `analyze.py` outputs `cells.csv` (Wilson CI + clustered SE) and `capacity.csv`
-  (`k*` per model w/ CI).
-- [ ] `figures.py` produces the phase-diagram heatmap, open-weight scaling curves,
-  `k*(N)` plot, and frontier overlay.
-- [ ] `run_pilot.py` runs the whole pipeline for the PILOT preset.
+Each box gets ticked when its file does its job.
+- [ ] `instructions/conflict.py` loads the clash list. A test checks known clashes, for example lowercase and uppercase.
+- [ ] `compose.py` builds prompts. Test: make 1,000 instruction sets and write a perfect answer for each by code. Every answer passes all its checks, so no set is impossible. Solo-only instructions never appear at k>1.
+- [ ] `build_dataset.py` makes `datasets/ifeval_stack_pilot.jsonl`. It gives the same prompts every time and logs the biggest k it reached.
+- [ ] `generate.py` saves the error label (`failure_class`), stop reason (`finish_reason`), and token count (`usage`) for each answer. The token limit grows with k. It resumes after a crash.
+- [ ] `score.py` saves one row per instruction, with the error label and its position in the list. `langdetect` is seeded.
+- [ ] `analyze.py` saves `cells.csv` (scores with error ranges) and `capacity.csv` (k\* for each model).
+- [ ] `figures.py` draws the heatmap, size curves, capacity chart, and paid-model chart.
+- [ ] `run_pilot.py` runs the whole chain with one command.
 
 ### Validity / Quality gates
-- [ ] Synthetic `k≤3` pass rates agree with native IFEval within a pre-registered
-  margin (e.g. ±5 pts) per model; deviations investigated.
-- [ ] Generation-failure rate reported per model; no silent drops.
-- [ ] Reproducible: pinned model IDs + dated OpenRouter snapshot, fixed seeds,
-  `temperature=0`, `langdetect` seeded; `requirements.txt` updated
-  (`statsmodels`, `scipy`, `matplotlib`/`seaborn`, optional `bambi`/`pymc`).
+Checks that the results can be trusted.
+- [ ] At k=1 to 3, our new prompts score within ±5 points of real IFEval for each model. Any bigger gap gets investigated.
+- [ ] Each model's error rate (empty answers, API errors) is reported. Nothing is skipped.
+- [ ] Anyone can repeat the run and get the same results: fixed model IDs, fixed seeds, `temperature=0`, seeded `langdetect`. `requirements.txt` lists the new packages (`statsmodels`, `scipy`, `matplotlib`/`seaborn`, optional `bambi`/`pymc`).
 
 ### Success metric for the pilot
 - [ ] A draft phase diagram showing a **monotone-ish degradation in k** and a
