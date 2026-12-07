@@ -104,7 +104,7 @@ Within a tier, pick unblocked items first.
 - **blocked_by:** TASK-008, IN-001, IN-002
 - **created:** 2026-06-28
 - **completed:** (empty)
-- **summary:** Generate + score for 8 models × k∈{1,2,3,5,8,13} × 50 prompts (~2,400 calls). Log per-model generation-failure rate and spend.
+- **summary:** Generate + score for 8 models × k∈{1,2,3,5,8,13} × 50 prompts (~2,400 calls) + 50 real IFEval prompts per model (400 calls). Log per-model generation-failure rate and spend.
 - **outcome:** (filled on completion)
 
 ### TASK-011 — Native IFEval cross-check (k≤3) gate

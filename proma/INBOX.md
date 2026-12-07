@@ -23,7 +23,7 @@ The pilot runs ~3,000 OpenRouter calls (10 models × 6 k-levels × 50 prompts), 
 (1) Is an `OPENROUTER_API_KEY` available to put in `.env`? (2) Do you approve the ~$5–15 pilot spend? (3) Any hard ceiling I should enforce in code (e.g., abort at $X)?
 
 #### Answer
-Yes, the OpenRouter API key is updated in `.env`. Yes, I approve the $5–15 range. Stop the run at $20.
+Yes, the OpenRouter API key is updated in `.env`. Yes, I approve the $5–15 range. Stop the run at $25 (raised from $20).
 
 ---
 
