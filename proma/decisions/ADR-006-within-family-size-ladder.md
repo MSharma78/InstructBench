@@ -1,15 +1,15 @@
 # ADR-006 — Within-family dense ladder as primary size axis
 
-- **Related:** TASK-010, TASK-013
+- **Related:** TASK-012, TASK-015
 
 ## Context
 Cross-family model comparisons confound size with training data, recipe, and tokenizer. A clean size effect needs architecture/training held roughly constant.
 
 ## Decision
-Anchor the size axis with a **within-family dense ladder** — Llama 3.x: 3B, 8B, 70B, 405B (Hermes 4 finetune at 405B). Add Gemma 3 (4B, 27B) as cross-family breadth, plotted but secondary.
+Anchor the size axis with a **within-family dense ladder** — Llama 3.x: 3B, 8B, 70B, plus a second ladder in Gemma 3: 4B, 12B, 27B.
 
 ## Rationale
 The within-family line isolates parameter count as the variable; cross-family points show generality. Reviewers expect this control.
 
 ## Consequences
-Hermes-4-405B is an instruction finetune of Llama-3.1-405B (Meta-Instruct not on OpenRouter) — a minor confound to flag, or swap if Meta-Instruct becomes available. MoE models (total vs active params) deferred to Mid/Full.
+MoE models (total vs active params) deferred to Mid/Full.

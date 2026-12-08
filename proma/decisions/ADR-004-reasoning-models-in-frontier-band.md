@@ -1,6 +1,6 @@
 # ADR-004 — Reasoning models mixed into the frontier band
 
-- **Related:** IN-002, TASK-013
+- **Related:** IN-002, TASK-015
 
 ## Context
 Reasoning models (o3, gpt-5-pro, DeepSeek-R1, Qwen-thinking) bill hidden reasoning tokens and may follow more constraints via test-time compute. They could be a separate sub-study or folded into the frontier band.

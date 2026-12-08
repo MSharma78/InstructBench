@@ -1,150 +1,128 @@
 # BACKLOG — Agent Work Queue
 
-Pull from top. Priority order: critical > high > normal > low.
-Within a tier, pick unblocked items first.
+One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-pilot-plan.md). Do them in order.
 
 ---
 
 ## Active
 
-### TASK-001 — Environment & IFEval setup
-- **priority:** critical
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** IN-001
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** venv + requirements (statsmodels, scipy, matplotlib/seaborn, optional bambi/pymc); run download_ifeval.sh; set OPENROUTER_API_KEY in .env.
-- **outcome:** (filled on completion)
-
-### TASK-002 — Instruction registry wrapper (instructions/registry.py)
-- **priority:** high
+### TASK-001 — Setup
 - **status:** open
 - **epic:** EPIC-01
 - **blocked_by:** (none)
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Wrap IFEval atoms with metadata + per-atom parameter samplers (seeded). Tag solo/dominant atoms (constrained_response, json_format, two_responses, repeat_prompt).
+- **summary:** Create the `stage2/` files. Use Google's IFEval code from `ifeval-replication/`. Add `config.py` with the 8 models and their sizes. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
 - **outcome:** (filled on completion)
 
-### TASK-003 — Conflict graph (instructions/conflict.py)
-- **priority:** high
+### TASK-002 — Instruction list (registry.py)
+- **status:** blocked
+- **epic:** EPIC-01
+- **blocked_by:** TASK-001
+- **summary:** Collect the 21 IFEval instruction types we can stack, and how to pick a setting for each one, for example the word count. The letter instruction uses only a–z.
+- **outcome:** (filled on completion)
+
+### TASK-003 — Clash list (conflict.py)
+- **status:** blocked
+- **epic:** EPIC-01
+- **blocked_by:** TASK-001
+- **summary:** Load Google's clash list and add our 2 extra clashes. A test checks known clashes, for example lowercase and uppercase. (ADR-005)
+- **outcome:** (filled on completion)
+
+### TASK-004 — Topic list (topics.py)
 - **status:** open
 - **epic:** EPIC-01
 - **blocked_by:** (none)
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Load official INSTRUCTION_CONFLICTS (after conflict_make symmetry) + add implicit edges end_checker↔postscript and english_lowercase↔multiple_sections. Unit test asserts known conflicts. (see ADR-005)
+- **summary:** Write 60 or more writing topics that are not from IFEval. (ADR-008)
 - **outcome:** (filled on completion)
 
-### TASK-004 — Prompt composer (instructions/compose.py)
-- **priority:** high
+### TASK-005 — Prompt builder (compose.py)
 - **status:** blocked
 - **epic:** EPIC-01
-- **blocked_by:** TASK-002, TASK-003
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Greedy CSP sampler of compatible k-sets; render prompt via each atom's build_description; emit IFEval record (key, prompt, instruction_id_list, kwargs). Exclude solo atoms at k>1; reject jointly-infeasible params.
+- **blocked_by:** TASK-002, TASK-003, TASK-004
+- **summary:** Pick k instructions that do not clash, skip number settings that cannot both be true, and add a topic. Solo-only instructions appear only at k=1. Fixed seeds.
 - **outcome:** (filled on completion)
 
-### TASK-005 — Fresh topic bank (topics.py)
-- **priority:** normal
+### TASK-006 — Build the dataset (build_dataset.py)
+- **status:** blocked
+- **epic:** EPIC-01
+- **blocked_by:** TASK-005
+- **summary:** Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. Same prompts on every build.
+- **outcome:** (filled on completion)
+
+### TASK-007 — Test the prompts
+- **status:** blocked
+- **epic:** EPIC-01
+- **blocked_by:** TASK-006
+- **summary:** Make 1,000 instruction sets and write a perfect answer for each by code. Every answer must pass all its checks. Log the biggest k reached (we found 14). GATE for EPIC-01.
+- **outcome:** (filled on completion)
+
+### TASK-008 — New generate.py
+- **status:** blocked
+- **epic:** EPIC-02
+- **blocked_by:** TASK-006
+- **summary:** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit grows with k. Log the cost of every call and stop at $20. Resume after a crash. (ADR-007)
+- **outcome:** (filled on completion)
+
+### TASK-009 — New score.py
+- **status:** blocked
+- **epic:** EPIC-02
+- **blocked_by:** TASK-006
+- **summary:** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label. (ADR-007)
+- **outcome:** (filled on completion)
+
+### TASK-010 — Check models and prices
 - **status:** open
-- **epic:** EPIC-01
+- **epic:** EPIC-02
 - **blocked_by:** (none)
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** ≥60 base writing tasks NOT drawn from IFEval (anti-contamination). Variance via topic re-instantiation, not temperature. (see ADR-008)
+- **summary:** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
 - **outcome:** (filled on completion)
 
-### TASK-006 — Dataset builder (build_dataset.py)
-- **priority:** high
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** TASK-004, TASK-005
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Produce datasets/ifeval_stack_pilot.jsonl over k∈{1,2,3,5,8,13} × 50 prompts; deterministic under fixed seed; log achieved max-k ceiling.
-- **outcome:** (filled on completion)
-
-### TASK-007 — Validity gate: reference-response + k-ceiling
-- **priority:** high
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** TASK-006, IN-003
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** For 1,000 sampled k-sets, programmatically construct a satisfying reference response and confirm it passes ALL checkers (proves no impossible sets). Report max feasible k. GATE for EPIC-01.
-- **outcome:** (filled on completion)
-
-### TASK-008 — Refactor generate.py to grid + failure taxonomy
-- **priority:** high
+### TASK-011 — Small test run
 - **status:** blocked
 - **epic:** EPIC-02
-- **blocked_by:** TASK-007
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Grid loop (model × k × prompt); record failure_class {ok,empty_none,refusal,truncated,api_error}, finish_reason, usage; max_tokens=clamp(512+256*k+headroom,512,4096); temp=0; resumable cache. (see ADR-007)
+- **blocked_by:** TASK-007, TASK-008, TASK-009, TASK-010
+- **summary:** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
 - **outcome:** (filled on completion)
 
-### TASK-009 — Refactor score.py to per-instruction + failure-aware
-- **priority:** high
+### TASK-012 — Full pilot run
 - **status:** blocked
 - **epic:** EPIC-02
-- **blocked_by:** TASK-007
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Emit one row per instruction (model,k,topic,instr_id,position_index,strict_pass,loose_pass,gen_failure) via evaluation_lib. Set langdetect.DetectorFactory.seed=0. Tag (not drop) failures.
-- **outcome:** (filled on completion)
-
-### TASK-010 — Run pilot grid
-- **priority:** high
-- **status:** blocked
-- **epic:** EPIC-02
-- **blocked_by:** TASK-008, IN-001, IN-002
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Generate + score for 8 models × k∈{1,2,3,5,8,13} × 50 prompts (~2,400 calls) + 50 real IFEval prompts per model (400 calls). Log per-model generation-failure rate and spend.
-- **outcome:** (filled on completion)
-
-### TASK-011 — Native IFEval cross-check (k≤3) gate
-- **priority:** normal
-- **status:** blocked
-- **epic:** EPIC-02
-- **blocked_by:** TASK-010, IN-003
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Compare synthetic k≤3 pass rates vs native IFEval per model; investigate any deviation beyond pre-registered margin. GATE for EPIC-02.
-- **outcome:** (filled on completion)
-
-### TASK-012 — Analysis (analyze.py)
-- **priority:** high
-- **status:** blocked
-- **epic:** EPIC-03
 - **blocked_by:** TASK-011
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Per-(model,k) aggregates with Wilson CIs + clustered SE (cluster=prompt_id); fit 4-param sigmoid; estimate k* (τ=0.5) with delta-method CI; optional GLMM (bambi/pymc). Output cells.csv, capacity.csv.
+- **summary:** All 8 models answer the 300 new prompts (2,400 calls) and all 541 real IFEval prompts (4,328 calls). About 6,700 calls. Llama 3.3 70B runs again too. (ADR-006)
 - **outcome:** (filled on completion)
 
-### TASK-013 — Figures (figures.py)
-- **priority:** high
+### TASK-013 — Score and check
 - **status:** blocked
-- **epic:** EPIC-03
+- **epic:** EPIC-02
 - **blocked_by:** TASK-012
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** Phase-diagram heatmap (model×k); open-weight scaling curves vs log(params) w/ CI bands; k*(N) law; frontier overlay band (reasoning models marked); serial-position profiles.
+- **summary:** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder. GATE for EPIC-02. (ADR-001)
 - **outcome:** (filled on completion)
 
-### TASK-014 — Pilot orchestrator + scale-up decision
-- **priority:** normal
+### TASK-014 — Analyze (analyze.py)
 - **status:** blocked
 - **epic:** EPIC-03
-- **blocked_by:** TASK-013, IN-002
-- **created:** 2026-06-28
-- **completed:** (empty)
-- **summary:** run_pilot.py runs build→generate→score→analyze→figures for PILOT preset. Review draft phase diagram; record go/no-go on Mid/Full. GATE for EPIC-03.
+- **blocked_by:** TASK-013
+- **summary:** Error ranges, both scores (with and without empty answers), k* for each model (or "k* > 13"), and the position-in-the-list check.
+- **outcome:** (filled on completion)
+
+### TASK-015 — Charts (figures.py)
+- **status:** blocked
+- **epic:** EPIC-03
+- **blocked_by:** TASK-014
+- **summary:** Draw the 5 figures. (ADR-002, ADR-004)
+- **outcome:** (filled on completion)
+
+### TASK-016 — One command (run_pilot.py)
+- **status:** blocked
+- **epic:** EPIC-03
+- **blocked_by:** TASK-015
+- **summary:** Runs the whole chain from build to charts.
+- **outcome:** (filled on completion)
+
+### TASK-017 — Report
+- **status:** blocked
+- **epic:** EPIC-03
+- **blocked_by:** TASK-016
+- **summary:** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid.
 - **outcome:** (filled on completion)
 
 ---

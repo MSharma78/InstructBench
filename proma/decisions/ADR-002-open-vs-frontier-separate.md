@@ -1,6 +1,6 @@
 # ADR-002 — Open-weight and frontier models analyzed separately
 
-- **Related:** EPIC-03, TASK-013
+- **Related:** EPIC-03, TASK-015
 
 ## Context
 Open-weight models have published parameter counts; frontier (closed) models do not. Forcing closed models onto a parameter x-axis would fabricate a number.

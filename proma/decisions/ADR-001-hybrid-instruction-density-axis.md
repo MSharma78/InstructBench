@@ -1,6 +1,6 @@
 # ADR-001 — Hybrid instruction-density axis
 
-- **Related:** EPIC-01, TASK-011
+- **Related:** EPIC-01, TASK-013
 
 ## Context
 The "number of instructions" (k) axis can be built by (a) bucketing native IFEval prompts (k≤3 only), (b) pure synthetic stacking, or (c) a hybrid. Native prompts cap at k≈3; pure synthetic loses comparability to the established benchmark.

@@ -23,7 +23,7 @@ The pilot runs ~3,000 OpenRouter calls (10 models × 6 k-levels × 50 prompts), 
 (1) Is an `OPENROUTER_API_KEY` available to put in `.env`? (2) Do you approve the ~$5–15 pilot spend? (3) Any hard ceiling I should enforce in code (e.g., abort at $X)?
 
 #### Answer
-Yes, the OpenRouter API key is updated in `.env`. Yes, I approve the $5–15 range. Stop the run at $25 (raised from $20).
+Yes, the OpenRouter API key is updated in `.env`. Yes, I approve the $5–15 range. Stop the run at $20.
 
 ---
 
@@ -42,7 +42,7 @@ The pilot uses 8 open-weight models (fixed: Llama 3.2 1B/3B, Llama 3.1 8B, Llama
 Keep `gpt-5.1` + `claude-opus-4.8`, or swap (e.g., `google/gemini-3.1-pro-preview`, `x-ai/grok-4.3`, `deepseek/deepseek-v4-pro`, or a reasoning model like `openai/o3`)? Pick exactly 2 for the pilot.
 
 #### Answer
-Keep `openai/gpt-5.1` + `anthropic/claude-opus-4.8`. Check that both still exist on OpenRouter, and their prices, before the run.
+Keep `openai/gpt-5.1` + `anthropic/claude-opus-4.8`. Later changed: `anthropic/claude-sonnet-5.5` replaces Opus 4.8 to stay under $20. Thinking is off for all models. Check that both still exist on OpenRouter, and their prices, before the run.
 
 ### IN-003 — Pre-registration of validity thresholds
 - **Date opened:** 2026-06-28

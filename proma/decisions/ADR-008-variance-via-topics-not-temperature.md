@@ -1,6 +1,6 @@
 # ADR-008 — Variance via fresh topics, not temperature
 
-- **Related:** TASK-005, TASK-008
+- **Related:** TASK-004, TASK-008
 
 ## Context
 We need replication/variance across prompts at each k. Options: sample at temperature>0 (nondeterministic), or re-instantiate the same constraint set over different base topics at temperature=0.

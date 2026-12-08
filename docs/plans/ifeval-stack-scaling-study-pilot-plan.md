@@ -9,7 +9,7 @@ origin: docs/brainstorms/instruction-density-scaling-study-brainstorm.md
 
 Extend the existing IFEval harness (`Instruct-Bench`) into a controlled scaling study that measures how instruction-following degrades as the **number of simultaneous constraints `k`** grows, and how that degradation **scales with model size**. The headline artifact is 2D phase diagram (model × k → fraction of instructions followed) plus a fitted **instruction-capacity scaling law `k*(N)`** — the constraint count at which a model of `N` parameters collapses below a pass-rate floor. Aimed at a publishable paper.
 
-This plan covers the **Pilot tier** only (≈2,800 API calls, about $20, stop at $25): prove the method end-to-end and produce a draft phase diagram before committing to the Mid / Full tiers (see brainstorm: docs/brainstorms/instruction-density-scaling-study-brainstorm.md).
+This plan covers the **Pilot tier** only (≈6,700 API calls, about $16, stop at $20): prove the method end-to-end and produce a draft phase diagram before committing to the Mid / Full tiers (see brainstorm: docs/brainstorms/instruction-density-scaling-study-brainstorm.md).
 
 ## Problem Statement / Motivation
 
@@ -23,7 +23,7 @@ Native IFEval prompts carry only 1–3 constraints, so they cannot answer "how m
 - **"256 LLMs"** (https://arxiv.org/abs/2510.18892): finds size does *not* cleanly correlate with IF — but uses only `k=1`, so it cannot separate per-constraint failure from multi-constraint load.
 
 **Our open gap:** the *joint* experiment — a dense, controlled **open-weight
-parameter ladder (3B→405B)** crossed with a `k`-sweep up to 30 using the **full
+parameter ladder (3B→70B)** crossed with a `k`-sweep up to 30 using the **full
 IFEval-atom constraint vocabulary** (not just keywords), producing `k*(N)` as a
 fitted scaling law and a frontier overlay ("how many effective parameters does a
 closed model behave like?"). No published work crosses both axes.
@@ -103,6 +103,7 @@ figures.py → figures/*.{png,pdf}  (phase-diagram heatmap, scaling curves, k* l
 - `refusal` — heuristic refusal detection (short + apology pattern).
 - **`max_tokens` scales with k and any length requirement:**
   `max_tokens = clamp(512 + 256*k + words_required_headroom, 512, 4096)`.
+- **Thinking is off for every model**, so all 8 models answer the same way.
 - `temperature = 0`; resumable JSONL cache by `(model, prompt key)` (existing
   pattern preserved). Reasoning models (mixed into the frontier band per
   brainstorm) get a larger cap + usage-based cost logging.
@@ -130,38 +131,35 @@ failed **but tagged**, so analysis can report both "IF on valid responses" and
 1. **Heatmap (main figure).** A colored grid. Each row is a model, from smallest to biggest. Each column is a k (1, 2, 3, 5, 8, 13). Each box shows the % of instructions that model followed at that k, as a color. It shows at a glance where models start to fail. The color turns at 50%.
 2. **Size curves (open models).** The x-axis is model size, and the y-axis is the % of instructions followed. There is one line for each k. It shows if bigger models follow more instructions, and if the gain gets smaller at high k. A shaded band around each line shows the error range. The Llama models are drawn bold, because they are one family in many sizes.
 3. **Capacity chart.** The x-axis is model size, and the y-axis is k\*, the number of instructions a model can follow before it breaks. One point per model, with a fitted line. This is the main result: "a model of size N can follow about k instructions."
-4. **Paid models (frontier).** GPT-5.1 and Claude Opus 4.8 drawn on top of the open-model curve. Their sizes are not public, so they appear as a band. It shows which open-model size they act like.
+4. **Paid models (frontier).** GPT-5.1 and Claude Sonnet 5.5 drawn on top of the open-model curve. Their sizes are not public, so they appear as a band. It shows which open-model size they act like.
 5. **Position in the list.** For each size group: does the model miss the instructions at the start, the middle, or the end of the list more often?
 
 ## Pilot Model Grid (exact OpenRouter IDs)
 
-**Open-weight dense ladder (6)** — anchored by a 4-point *within-family* Llama 3.x
-line (gold standard for isolating size):
+**Open-weight dense ladder (6)** — 2 *within-family* lines: Llama 3.x (3B, 8B, 70B)
+and Gemma 3 (4B, 12B, 27B). A line inside one family is the best way to isolate size.
 
 | Model | OpenRouter ID | Params (dense) | $/M in–out | Role |
 |-------|---------------|----------------|------------|------|
 | Llama 3.2 3B | `meta-llama/llama-3.2-3b-instruct` | 3.2B | 0.05–0.33 | Llama line |
 | Llama 3.1 8B | `meta-llama/llama-3.1-8b-instruct` | 8B | 0.05–0.08 | Llama line |
 | Llama 3.3 70B | `meta-llama/llama-3.3-70b-instruct` | 70B | 0.59–0.79 | Llama line |
-| Hermes 4 405B | `nousresearch/hermes-4-405b` | 405B | 1–3 | Llama line\* |
-| Gemma 3 4B | `google/gemma-3-4b-it` | 4B | 0.05–0.1 | cross-family |
-| Gemma 3 27B | `google/gemma-3-27b-it` | 27B (dense) | 0.08–0.16 | cross-family |
-
-\*Hermes 4 is a finetune of Llama-3.1-405B (Meta's own 405B-Instruct is not on
-OpenRouter). Same base and size. Flag the finetune as a minor confound.
+| Gemma 3 4B | `google/gemma-3-4b-it` | 4B | 0.05–0.1 | Gemma line |
+| Gemma 3 12B | `google/gemma-3-12b-it` | 12B | 0.05–0.15 | Gemma line |
+| Gemma 3 27B | `google/gemma-3-27b-it` | 27B (dense) | 0.08–0.16 | Gemma line |
 
 Llama 3.2 1B and Hermes 3 405B are no longer on OpenRouter, so Gemma 3 4B and
-Hermes 4 405B replace them. Prices checked on OpenRouter before the run.
+Gemma 3 12B replace them. The biggest open model is now 70B. Prices checked on OpenRouter before the run.
 
 **Frontier (2, swappable)** — analyzed as a separate band:
 
 | Model | OpenRouter ID | $/M in–out |
 |-------|---------------|------------|
 | GPT-5.1 | `openai/gpt-5.1` | 1.25–10 |
-| Claude Opus 4.8 | `anthropic/claude-opus-4.8` | 5–25 |
+| Claude Sonnet 5.5 | `anthropic/claude-sonnet-5.5` | 2–10 |
 
 Pilot grid: **8 models × k∈{1,2,3,5,8,13} × 50 prompts × 1 instantiation ≈ 2,400
-calls**, plus 400 calls on real IFEval prompts for the check (2,800 in total). Per-model volume is 300 calls, so even Opus stays within the $5–15 band.
+calls**, plus all 541 real IFEval prompts on all 8 models for the check (4,328 calls). Total: about 6,700 calls, about $16. Claude Sonnet 5.5 replaces Claude Opus 4.8 to stay under $20.
 
 MoE models (MoE means "Mixture of Experts". The model has many small parts, called experts, and it uses only a few of them for each word) (Qwen3-30B-A3B, Nemotron, gpt-oss) and the total-vs-active-param analysis are **deferred to Mid/Full**.
 
@@ -214,7 +212,7 @@ What can go wrong, and how we stop it:
 6. **Models give slightly different answers even at temperature 0** ([paper](https://arxiv.org/abs/2408.04667)). Fix: say so in the report. At mid/full, run the key prompts 3 times.
 7. **Reviewers say "this was already done".** Fix: show what is new (sizes + k together) and cite the 3 papers.
 8. **Models saw IFEval in training.** Fix: new topics that are not from IFEval.
-9. **Thinking models use many tokens, so cost goes up.** Fix: log the cost and stop at $25.
+9. **Thinking models use many tokens, so cost goes up.** Fix: log the cost and stop at $20.
 
 ## Implementation Phases
 
@@ -234,27 +232,27 @@ What can go wrong, and how we stop it:
 This is the list we follow for the pilot. All new code goes in `stage2/`.
 
 **Phase 1: Build the prompts (no cost)**
-1. **Setup.** Create the `stage2/` files. Use Google's IFEval code from `ifeval-replication/`. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
+1. **Setup.** Create the `stage2/` files. Use Google's IFEval code from `ifeval-replication/`. Add `config.py` with the 8 models and their sizes. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
 2. **Instruction list** (`registry.py`). Collect the 21 IFEval instruction types we can stack, and how to pick a setting for each one, for example the word count. The letter instruction uses only a–z.
 3. **Clash list** (`conflict.py`). Load Google's clash list and add our 2 extra clashes. A test checks known clashes, for example lowercase and uppercase.
 4. **Topic list** (`topics.py`). Write 60 or more writing topics that are not from IFEval.
 5. **Prompt builder** (`compose.py`). Pick k instructions that do not clash, skip number settings that cannot both be true, and add a topic. Solo-only instructions appear only at k=1. Fixed seeds.
-6. **Build the dataset** (`build_dataset.py`). Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. Also pick 50 real IFEval prompts with 1–3 instructions for the check in chunk 13.
+6. **Build the dataset** (`build_dataset.py`). Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. The check in chunk 13 uses all 541 real IFEval prompts.
 7. **Test the prompts.** Make 1,000 instruction sets and write a perfect answer for each by code. Every answer must pass all its checks. Log the biggest k reached (we found 14).
 
 **Phase 2: Run and score**
-8. **New `generate.py`.** For each answer, save the error label, the stop reason, and the token count. The token limit grows with k. Log the cost of every call and stop at $25. Resume after a crash.
-9. **New `score.py`.** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Do not crash on an empty or cut-off answer.
+8. **New `generate.py`.** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit grows with k. Log the cost of every call and stop at $20. Resume after a crash.
+9. **New `score.py`.** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label.
 10. **Check models and prices.** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
 11. **Small test run.** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
-12. **Full pilot run.** All 8 models answer the 300 new prompts (2,400 calls) and the 50 real IFEval prompts (400 calls). That is 2,800 calls in total. Llama 3.3 70B runs again too. We do not reuse its Stage 1 answers.
+12. **Full pilot run.** All 8 models answer the 300 new prompts (2,400 calls) and all 541 real IFEval prompts (4,328 calls). That is about 6,700 calls in total. Llama 3.3 70B runs again too. We do not reuse its Stage 1 answers.
 13. **Score and check.** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder before going on.
 
 **Phase 3: Analyze and report**
 14. **Analyze** (`analyze.py`). Error ranges, both scores (with and without empty answers), k\* for each model (or "k\* > 13"), and the position-in-the-list check.
 15. **Charts** (`figures.py`). Draw the 5 figures.
 16. **One command** (`run_pilot.py`). Runs the whole chain from build to charts.
-17. **Report.** Write up the results, and decide if we go on to mid.
+17. **Report.** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid.
 
 ## Future Considerations
 - Scale to Mid/Full (more models, MoE total-vs-active analysis, 3× repeats, k→30).
