@@ -8,9 +8,9 @@ Two-queue task system: BACKLOG (agent work) + INBOX (human decisions).
 
 | ID | Title | Status | Epic | Blocked By |
 |---|---|---|---|---|
-| TASK-001 | Setup | open | EPIC-01 | (none) |
-| TASK-002 | Instruction list (registry.py) | blocked | EPIC-01 | TASK-001 |
-| TASK-003 | Clash list (conflict.py) | blocked | EPIC-01 | TASK-001 |
+| TASK-001 | Setup | done | EPIC-01 | (none) |
+| TASK-002 | Instruction list (registry.py) | open | EPIC-01 | (none) |
+| TASK-003 | Clash list (conflict.py) | open | EPIC-01 | (none) |
 | TASK-004 | Topic list (topics.py) | open | EPIC-01 | (none) |
 | TASK-005 | Prompt builder (compose.py) | blocked | EPIC-01 | TASK-002, TASK-003, TASK-004 |
 | TASK-006 | Build the dataset (build_dataset.py) | blocked | EPIC-01 | TASK-005 |

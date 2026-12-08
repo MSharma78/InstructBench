@@ -6,24 +6,17 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-001 — Setup
+### TASK-002 — Instruction list (registry.py)
 - **status:** open
 - **epic:** EPIC-01
 - **blocked_by:** (none)
-- **summary:** Create the `stage2/` files. Use Google's IFEval code from `ifeval-replication/`. Add `config.py` with the 8 models and their sizes. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
-- **outcome:** (filled on completion)
-
-### TASK-002 — Instruction list (registry.py)
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** TASK-001
 - **summary:** Collect the 21 IFEval instruction types we can stack, and how to pick a setting for each one, for example the word count. The letter instruction uses only a–z.
 - **outcome:** (filled on completion)
 
 ### TASK-003 — Clash list (conflict.py)
-- **status:** blocked
+- **status:** open
 - **epic:** EPIC-01
-- **blocked_by:** TASK-001
+- **blocked_by:** (none)
 - **summary:** Load Google's clash list and add our 2 extra clashes. A test checks known clashes, for example lowercase and uppercase. (ADR-005)
 - **outcome:** (filled on completion)
 
@@ -129,4 +122,10 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Completed
 
-_(Finished tasks.)_
+### TASK-001 — Setup
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Create the `stage2/` files. Use Google's IFEval code from `ifeval-replication/`. Add `config.py` with the 8 models and their sizes. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
+- **outcome:** stage2/ folders (datasets, responses, scores, figures), stage2/config.py (paths, 8 models, run settings), statsmodels/scipy/matplotlib added to requirements.txt and installed in venv.
+
