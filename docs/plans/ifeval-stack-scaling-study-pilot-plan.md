@@ -245,7 +245,7 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 9. **New `score.py`.** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label.
 10. **Check models and prices.** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
 11. **Small test run.** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
-12. **Full pilot run.** All 8 models answer the 300 new prompts (2,400 calls) and all 541 real IFEval prompts (4,328 calls). That is about 6,700 calls in total. Llama 3.3 70B runs again too. We do not reuse its Stage 1 answers.
+12. **Full pilot run (6 open models).** The 6 open models answer the 300 new prompts (1,800 calls) and all 541 real IFEval prompts (3,246 calls). About 5,000 calls, about $2–3. Llama 3.3 70B runs again too. We do not reuse its Stage 1 answers. The 2 paid models come later, after their own test (see Future Considerations).
 13. **Score and check.** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder before going on.
 
 **Phase 3: Analyze and report**
@@ -255,6 +255,7 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 17. **Report.** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid.
 
 ## Future Considerations
+- Paid models (GPT-5.1, Claude Sonnet 5.5): test first on about 20 prompts each (empty answers, cut-offs, thinking tokens), then run them.
 - Scale to Mid/Full (more models, MoE total-vs-active analysis, 3× repeats, k→30).
 - Position-controlled ablation (shuffle vs fixed instruction order).
 - Per-instruction-type difficulty atlas; conflict-aware "hardest pairs".

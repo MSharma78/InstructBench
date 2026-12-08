@@ -83,11 +83,11 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 - **summary:** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
 - **outcome:** (filled on completion)
 
-### TASK-012 — Full pilot run
+### TASK-012 — Full pilot run (6 open models)
 - **status:** blocked
 - **epic:** EPIC-02
 - **blocked_by:** TASK-011
-- **summary:** All 8 models answer the 300 new prompts (2,400 calls) and all 541 real IFEval prompts (4,328 calls). About 6,700 calls. Llama 3.3 70B runs again too. (ADR-006)
+- **summary:** The 6 open models answer the 300 new prompts (1,800 calls) and all 541 real IFEval prompts (3,246 calls). About 5,000 calls, about $2–3. Llama 3.3 70B runs again too. The 2 paid models come later. (ADR-006)
 - **outcome:** (filled on completion)
 
 ### TASK-013 — Score and check
