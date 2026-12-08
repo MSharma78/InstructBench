@@ -6,13 +6,6 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-002 — Instruction list (registry.py)
-- **status:** open
-- **epic:** EPIC-01
-- **blocked_by:** (none)
-- **summary:** Collect the 21 IFEval instruction types we can stack, and how to pick a setting for each one, for example the word count. The letter instruction uses only a–z.
-- **outcome:** (filled on completion)
-
 ### TASK-003 — Clash list (conflict.py)
 - **status:** open
 - **epic:** EPIC-01
@@ -121,6 +114,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-002 — Instruction list (registry.py)
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Collect the 21 IFEval instruction types we can stack, and how to pick a setting for each one, for example the word count. The letter instruction uses only a–z.
+- **outcome:** stage2/registry.py: ALL (25 types), SOLO_ONLY (4), STACKABLE (21), and make(name, **settings). Google's instructions pick their own random settings, and the letter instruction picks only a–z. repeat_prompt needs prompt_to_repeat (handled in TASK-005). Tested: same seed gives the same instruction.
 
 ### TASK-001 — Setup
 - **status:** done
