@@ -2,9 +2,9 @@
 
 - **state:** active
 - **current_epic:** EPIC-01 — Foundations: Synthetic Instruction Composer & Dataset
-- **current_task:** TASK-003 — Clash list (conflict.py)
-- **task_started:** yes
-- **last_completed:** TASK-002 — Instruction list (registry.py)
+- **current_task:** TASK-004 — Topic list (topics.py) (not started)
+- **task_started:** (none)
+- **last_completed:** TASK-003 — Clash list (conflict.py)
 - **session_start:** 2026-06-28
 
 ## Open Flags
@@ -25,7 +25,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - BACKLOG rewritten to match the 17 work chunks in the plan (TASK-001..017). IN-001..003 resolved. Models: Llama 3B/8B/70B, Gemma 3 4B/12B/27B, GPT-5.1, Claude Sonnet 5.5. Thinking off. Stop at $20.
 - TASK-001 — stage2/ folders, config.py (paths, 8 models, run settings), and Stage 2 packages in requirements.txt done. Packages installed in venv. TASK-001 done.
 - TASK-002 done: stage2/registry.py (25 types, 4 solo-only, 21 stackable, make()).
-- TASK-003 in progress: stage2/conflict.py done (CLASHES, EXTRA, clashes()). Test file still to do.
+- TASK-003 done: stage2/conflict.py (CLASHES, EXTRA, clashes()) and stage2/test_conflict.py (all tests pass).
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.

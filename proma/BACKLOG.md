@@ -6,13 +6,6 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-003 — Clash list (conflict.py)
-- **status:** open
-- **epic:** EPIC-01
-- **blocked_by:** (none)
-- **summary:** Load Google's clash list and add our 2 extra clashes. A test checks known clashes, for example lowercase and uppercase. (ADR-005)
-- **outcome:** (filled on completion)
-
 ### TASK-004 — Topic list (topics.py)
 - **status:** open
 - **epic:** EPIC-01
@@ -114,6 +107,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-003 — Clash list (conflict.py)
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Load Google's clash list and add our 2 extra clashes. A test checks known clashes, for example lowercase and uppercase. (ADR-005)
+- **outcome:** stage2/conflict.py: CLASHES (Google's list made two-way with conflict_make, plus our 2 extra clashes), clashes(a, b). An instruction clashes with itself, so no type appears twice. stage2/test_conflict.py passes.
 
 ### TASK-002 — Instruction list (registry.py)
 - **status:** done
