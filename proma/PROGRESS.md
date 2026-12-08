@@ -11,7 +11,7 @@
 ## Recent Activity
 
 - 2026-06-28: ProMa infused into Instruct-Bench, seeded from the Pilot plan. 3 epics, 14 tasks, 3 inbox gates, 8 ADRs.
-- 2026-12-08: BACKLOG rewritten as 17 tasks to match the plan's work chunks. All 3 inbox questions answered.
+- BACKLOG rewritten as 17 tasks to match the plan's work chunks. All 3 inbox questions answered.
 
 ## Metrics
 
