@@ -9,5 +9,12 @@ nltk>=3.8
 langdetect>=1.0.9
 immutabledict>=3.0.0
 
-# For CSV output
+# Loads the API key from .env
 python-dotenv>=0.19.0
+
+# Stage 2: statistics and charts
+statsmodels>=0.14
+scipy>=1.11
+matplotlib>=3.8
+
+
