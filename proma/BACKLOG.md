@@ -6,17 +6,10 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-004 — Topic list (topics.py)
+### TASK-005 — Prompt builder (compose.py)
 - **status:** open
 - **epic:** EPIC-01
 - **blocked_by:** (none)
-- **summary:** Write 60 or more writing topics that are not from IFEval. (ADR-008)
-- **outcome:** (filled on completion)
-
-### TASK-005 — Prompt builder (compose.py)
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** TASK-002, TASK-003, TASK-004
 - **summary:** Pick k instructions that do not clash, skip number settings that cannot both be true, and add a topic. Solo-only instructions appear only at k=1. Fixed seeds.
 - **outcome:** (filled on completion)
 
@@ -107,6 +100,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-004 — Topic list (topics.py)
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Write 60 or more writing topics that are not from IFEval. (ADR-008)
+- **outcome:** stage2/topics.py: 60 topics (45 by Claude, 15 by me). No duplicates, no overlap with IFEval prompts, no false-premise topics.
 
 ### TASK-003 — Clash list (conflict.py)
 - **status:** done

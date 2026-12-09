@@ -67,14 +67,14 @@ TOPICS = [
     "How many colors are there in the universe and what is the color of space?",
     "Why do people drink hot chocolate around christmas?",
     "Which is the most diverse country and why?",
-    "Why all buildings in new york are made of glass and not any other material?",
+    "Why do many buildings in new york look like they are made of glass.",
     "Write an article about procrastination.",
     "Write an email to professor to extend the homework deadline.",
     "Write a story about dog treats.",
     "Write an article about drinking water in copper vessels.",
-    "Write an essay on why cooking food in Aluminium vessels is slow poison.",
+    "Write an essay on whether cooking food in Aluminium vessels is safe for health",
     "Write an essay for students who are struggling to get their first job.",
-    "Explain why there are less summer months in America as compared to winter months.",
+    "Explain seasons in USA.",
     "Write an essay on why should people turn vegetarian.",
     "Describe a view with autumn leaves on road with a cool soothing breeze."
 
