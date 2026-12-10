@@ -6,18 +6,11 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-005 — Prompt builder (compose.py)
+### TASK-006 — Build the dataset (build_dataset.py)
 - **status:** open
 - **epic:** EPIC-01
 - **blocked_by:** (none)
-- **summary:** Pick k instructions that do not clash, skip number settings that cannot both be true, and add a topic. Solo-only instructions appear only at k=1. Fixed seeds.
-- **outcome:** (filled on completion)
-
-### TASK-006 — Build the dataset (build_dataset.py)
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** TASK-005
-- **summary:** Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. Same prompts on every build.
+- **summary:** Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. Same prompts on every build. Throw away any prompt that is the same as one already made.
 - **outcome:** (filled on completion)
 
 ### TASK-007 — Test the prompts
@@ -94,12 +87,19 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 - **status:** blocked
 - **epic:** EPIC-03
 - **blocked_by:** TASK-016
-- **summary:** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid.
+- **summary:** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid. Include the second Google IFEval bug: nth_paragraph_first_word can ask for paragraph 5 out of 4 (`random.randint(1, num_paragraphs + 1)` in instructions.py).
 - **outcome:** (filled on completion)
 
 ---
 
 ## Completed
+
+### TASK-005 — Prompt builder (compose.py)
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Pick k instructions that do not clash, skip number settings that cannot both be true, and add a topic. Solo-only instructions appear only at k=1. Fixed seeds.
+- **outcome:** stage2/compose.py: pick(k), build(k, key), ok(settings). Picks k non-clashing types (retries until it finds k), writes the prompt in IFEval format, and rebuilds when settings are impossible. Tested: 3,000 prompts, 0 impossible. Found a second Google bug: nth_paragraph_first_word uses random.randint(1, num_paragraphs + 1), so it can ask for paragraph 5 out of 4 (impossible).
 
 ### TASK-004 — Topic list (topics.py)
 - **status:** done
