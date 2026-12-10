@@ -6,31 +6,24 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-006 — Build the dataset (build_dataset.py)
+### TASK-007 — Test the prompts
 - **status:** open
 - **epic:** EPIC-01
 - **blocked_by:** (none)
-- **summary:** Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. Same prompts on every build. Throw away any prompt that is the same as one already made.
-- **outcome:** (filled on completion)
-
-### TASK-007 — Test the prompts
-- **status:** blocked
-- **epic:** EPIC-01
-- **blocked_by:** TASK-006
 - **summary:** Make 1,000 instruction sets and write a perfect answer for each by code. Every answer must pass all its checks. Log the biggest k reached (we found 14). GATE for EPIC-01.
 - **outcome:** (filled on completion)
 
 ### TASK-008 — New generate.py
-- **status:** blocked
+- **status:** open
 - **epic:** EPIC-02
-- **blocked_by:** TASK-006
+- **blocked_by:** (none)
 - **summary:** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit grows with k. Log the cost of every call and stop at $20. Resume after a crash. (ADR-007)
 - **outcome:** (filled on completion)
 
 ### TASK-009 — New score.py
-- **status:** blocked
+- **status:** open
 - **epic:** EPIC-02
-- **blocked_by:** TASK-006
+- **blocked_by:** (none)
 - **summary:** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label. (ADR-007)
 - **outcome:** (filled on completion)
 
@@ -93,6 +86,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-006 — Build the dataset (build_dataset.py)
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Make 50 prompts for each k (1, 2, 3, 5, 8, 13), which is 300 prompts. Same prompts on every build. Throw away any prompt that is the same as one already made.
+- **outcome:** stage2/build_dataset.py saves stage2/datasets/pilot.jsonl: 300 prompts (50 per k), all different, keys 1-300. A second build gives the identical file. Google's read_prompt_list loads it.
 
 ### TASK-005 — Prompt builder (compose.py)
 - **status:** done
