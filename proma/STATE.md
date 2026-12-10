@@ -2,9 +2,9 @@
 
 - **state:** active
 - **current_epic:** EPIC-02 — Grid Generation & Scoring
-- **current_task:** TASK-009 — New score.py (not started)
+- **current_task:** TASK-010 — Check models and prices (not started)
 - **task_started:** (none)
-- **last_completed:** TASK-008 — New generate.py
+- **last_completed:** TASK-009 — New score.py
 - **session_start:** 2026-06-28
 
 ## Open Flags
@@ -31,6 +31,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-006 done: stage2/datasets/pilot.jsonl (300 prompts, 50 per k). Same seed gives the identical file.
 - TASK-007 done: perfect.py + test_prompts.py. Found 5 kinds of impossible prompts (19 of our 300). Fixed in compose.py ok(), dataset rebuilt, 0 impossible. Google bugs now tracked in docs/google-ifeval-bugs.md (3 so far). EPIC-01 done.
 - TASK-008 done: stage2/generate.py (token limit base 1024, labels, cost, resume, $20 stop, 10-empty stop). Tested with a fake model, no API calls.
+- TASK-009 done: stage2/score.py + test_score.py. Fake-answer end-to-end check passes.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.

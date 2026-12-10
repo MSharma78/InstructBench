@@ -6,13 +6,6 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-009 — New score.py
-- **status:** open
-- **epic:** EPIC-02
-- **blocked_by:** (none)
-- **summary:** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label. (ADR-007)
-- **outcome:** (filled on completion)
-
 ### TASK-010 — Check models and prices
 - **status:** open
 - **epic:** EPIC-02
@@ -72,6 +65,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-009 — New score.py
+- **status:** done
+- **epic:** EPIC-02
+- **blocked_by:** (none)
+- **summary:** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label. (ADR-007)
+- **outcome:** stage2/score.py: last try wins per prompt, strict + loose check, one row per instruction (model, size, family, source, key, k, instruction, position, strict, loose, label), missing answers counted and printed. stage2/test_score.py passes (empty and api_error give k failed rows, cut_off label kept, positions 1..k). End-to-end with fake answers: 1,600/1,600 pilot rows pass with perfect answers, 0/834 IFEval rows pass with empty answers.
 
 ### TASK-008 — New generate.py
 - **status:** done

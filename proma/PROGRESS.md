@@ -16,6 +16,6 @@
 ## Metrics
 
 - **Epics:** 1 active, 1 planned, 1 complete
-- **Tasks:** 2 open, 0 in progress, 7 blocked, 8 done (17 total, one for each work chunk)
+- **Tasks:** 1 open, 0 in progress, 7 blocked, 9 done (17 total, one for each work chunk)
 - **Inbox:** 0 pending, 3 resolved
 - **Decisions:** 8 (ADR-001..008)
