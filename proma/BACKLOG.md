@@ -6,17 +6,10 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-010 — Check models and prices
+### TASK-011 — Small test run
 - **status:** open
 - **epic:** EPIC-02
 - **blocked_by:** (none)
-- **summary:** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
-- **outcome:** (filled on completion)
-
-### TASK-011 — Small test run
-- **status:** blocked
-- **epic:** EPIC-02
-- **blocked_by:** TASK-007, TASK-008, TASK-009, TASK-010
 - **summary:** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
 - **outcome:** (filled on completion)
 
@@ -65,6 +58,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-010 — Check models and prices
+- **status:** done
+- **epic:** EPIC-02
+- **blocked_by:** (none)
+- **summary:** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
+- **outcome:** stage2/check_models.py reads OpenRouter's public model list (free, no key) and prints a table. The first check is saved as a comment at the end of the file. All 8 models available, prices unchanged. 6 open models accept temperature and max_tokens; the 2 paid models do not accept temperature. Estimated full run for the 6 open models: about $0.59 to $1.68.
 
 ### TASK-009 — New score.py
 - **status:** done
