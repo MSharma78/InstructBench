@@ -102,7 +102,7 @@ figures.py → figures/*.{png,pdf}  (phase-diagram heatmap, scaling curves, k* l
   constraints artificially).
 - `refusal` — heuristic refusal detection (short + apology pattern).
 - **`max_tokens` scales with k and any length requirement:**
-  `max_tokens = clamp(512 + 256*k + words_required_headroom, 512, 4096)`.
+  `max_tokens = min(1024 + 256*k + 2*words_required, 4096)`. The base was 512 at first. Stage 1 answers showed that 512 would cut off 15 Llama and 9 Gemma answers at k=1, and 1024 cuts off none.
 - **Thinking is off for every model**, so all 8 models answer the same way.
 - `temperature = 0`; resumable JSONL cache by `(model, prompt key)` (existing
   pattern preserved). Reasoning models (mixed into the frontier band per
