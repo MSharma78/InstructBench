@@ -8,21 +8,21 @@
 ---
 
 ### EPIC-01 — Foundations: Synthetic Instruction Composer & Dataset
-- **status:** active
+- **status:** done
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**
-  - [ ] Official `INSTRUCTION_CONFLICTS` + 2 implicit edges loaded; conflict unit test passes
-  - [ ] `compose.py` emits valid IFEval-schema records; 1,000-set reference-response test passes (no impossible sets); solo atoms never at k>1
-  - [ ] `build_dataset.py` produces `datasets/ifeval_stack_pilot.jsonl` deterministically; max-k ceiling logged
-  - [ ] ≥60 fresh non-IFEval topics in `topics.py`
+  - [x] Official `INSTRUCTION_CONFLICTS` + 2 implicit edges loaded; conflict unit test passes
+  - [x] `compose.py` emits valid IFEval-schema records; 1,000-set reference-response test passes (no impossible sets); solo atoms never at k>1
+  - [x] `build_dataset.py` produces `datasets/ifeval_stack_pilot.jsonl` deterministically; max-k ceiling logged
+  - [x] ≥60 fresh non-IFEval topics in `topics.py`
 - **blocked_by:** (none)
 - **blocks:** EPIC-02, EPIC-03
 
 ---
 
 ### EPIC-02 — Grid Generation & Scoring
-- **status:** planned
+- **status:** active
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**

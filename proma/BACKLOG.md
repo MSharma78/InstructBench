@@ -6,13 +6,6 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-007 — Test the prompts
-- **status:** open
-- **epic:** EPIC-01
-- **blocked_by:** (none)
-- **summary:** Make 1,000 instruction sets and write a perfect answer for each by code. Every answer must pass all its checks. Log the biggest k reached (we found 14). GATE for EPIC-01.
-- **outcome:** (filled on completion)
-
 ### TASK-008 — New generate.py
 - **status:** open
 - **epic:** EPIC-02
@@ -80,12 +73,19 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 - **status:** blocked
 - **epic:** EPIC-03
 - **blocked_by:** TASK-016
-- **summary:** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid. Include the second Google IFEval bug: nth_paragraph_first_word can ask for paragraph 5 out of 4 (`random.randint(1, num_paragraphs + 1)` in instructions.py).
+- **summary:** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid. Include the Google IFEval bugs listed in docs/google-ifeval-bugs.md.
 - **outcome:** (filled on completion)
 
 ---
 
 ## Completed
+
+### TASK-007 — Test the prompts
+- **status:** done
+- **epic:** EPIC-01
+- **blocked_by:** (none)
+- **summary:** Make 1,000 instruction sets and write a perfect answer for each by code. Every answer must pass all its checks. Log the biggest k reached (we found 14). GATE for EPIC-01.
+- **outcome:** stage2/perfect.py writes a fake perfect answer from the rules. stage2/test_prompts.py tests 1,000 extra prompts + the 300 real ones (140 answer sizes each). First run: 89 of 1,300 impossible (19 of our 300). 5 new rules added to ok() in compose.py. Dataset rebuilt. Final run: 0 impossible. Biggest k: 14. Google bugs logged in docs/google-ifeval-bugs.md.
 
 ### TASK-006 — Build the dataset (build_dataset.py)
 - **status:** done

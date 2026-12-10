@@ -4,8 +4,8 @@
 
 | Epic | Title | Status | Exit Criteria Met | Created |
 |---|---|---|---|---|
-| EPIC-01 | Foundations: Synthetic Composer & Dataset | active | 0/4 | 2026-06-28 |
-| EPIC-02 | Grid Generation & Scoring | planned | 0/4 | 2026-06-28 |
+| EPIC-01 | Foundations: Synthetic Composer & Dataset | done | 4/4 | 2026-06-28 |
+| EPIC-02 | Grid Generation & Scoring | active | 0/4 | 2026-06-28 |
 | EPIC-03 | Analysis, Figures & Scale-Up Decision | planned | 0/4 | 2026-06-28 |
 
 ## Recent Activity
@@ -15,7 +15,7 @@
 
 ## Metrics
 
-- **Epics:** 1 active, 2 planned, 0 complete
-- **Tasks:** 4 open, 0 in progress, 7 blocked, 6 done (17 total, one for each work chunk)
+- **Epics:** 1 active, 1 planned, 1 complete
+- **Tasks:** 3 open, 0 in progress, 7 blocked, 7 done (17 total, one for each work chunk)
 - **Inbox:** 0 pending, 3 resolved
 - **Decisions:** 8 (ADR-001..008)

@@ -14,7 +14,7 @@ Two-queue task system: BACKLOG (agent work) + INBOX (human decisions).
 | TASK-004 | Topic list (topics.py) | done | EPIC-01 | (none) |
 | TASK-005 | Prompt builder (compose.py) | done | EPIC-01 | (none) |
 | TASK-006 | Build the dataset (build_dataset.py) | done | EPIC-01 | (none) |
-| TASK-007 | Test the prompts | open | EPIC-01 | (none) |
+| TASK-007 | Test the prompts | done | EPIC-01 | (none) |
 | TASK-008 | New generate.py | open | EPIC-02 | (none) |
 | TASK-009 | New score.py | open | EPIC-02 | (none) |
 | TASK-010 | Check models and prices | open | EPIC-02 | (none) |

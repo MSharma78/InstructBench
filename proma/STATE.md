@@ -1,10 +1,10 @@
 # STATE — IFEval-Stack
 
 - **state:** active
-- **current_epic:** EPIC-01 — Foundations: Synthetic Instruction Composer & Dataset
-- **current_task:** TASK-007 — Test the prompts (not started)
+- **current_epic:** EPIC-02 — Grid Generation & Scoring
+- **current_task:** TASK-008 — New generate.py (not started)
 - **task_started:** (none)
-- **last_completed:** TASK-006 — Build the dataset (build_dataset.py)
+- **last_completed:** TASK-007 — Test the prompts
 - **session_start:** 2026-06-28
 
 ## Open Flags
@@ -29,6 +29,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-004 in progress: stage2/topics.py has 60 topics (45 by Claude, 15 by me). No overlap with IFEval prompts. 3 false-premise topics reworded. TASK-004 done.
 - TASK-005 done: stage2/compose.py (pick, build, ok). 3,000 test prompts, 0 impossible. Second Google bug found (nth paragraph can be 1 more than the paragraph count). Add it to the Stage 2 report (TASK-017).
 - TASK-006 done: stage2/datasets/pilot.jsonl (300 prompts, 50 per k). Same seed gives the identical file.
+- TASK-007 done: perfect.py + test_prompts.py. Found 5 kinds of impossible prompts (19 of our 300). Fixed in compose.py ok(), dataset rebuilt, 0 impossible. Google bugs now tracked in docs/google-ifeval-bugs.md (3 so far). EPIC-01 done.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.
