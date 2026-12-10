@@ -1,3 +1,4 @@
+# Task 007
 # Writes a perfect fake answer for a prompt, from the rules only (no model).
 # The answer does not need to make sense. It only needs to pass google's checker.
 # If no fake answer can pass, the prompt is impossible (test_prompts.py uses this).

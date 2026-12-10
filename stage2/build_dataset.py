@@ -1,3 +1,4 @@
+# Task 006
 # Part 1
 # Builds the 300 prompts for Pilot Plan and saves it to datasets/pilot.jsonl
 # Reason for using same seed: without fixed seed, it gives different prompts every time which breaks 3 things
