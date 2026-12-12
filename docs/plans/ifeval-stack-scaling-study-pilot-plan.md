@@ -136,12 +136,11 @@ failed **but tagged**, so analysis can report both "IF on valid responses" and
 
 ## Pilot Model Grid (exact OpenRouter IDs)
 
-**Open-weight dense ladder (6)** — 2 *within-family* lines: Llama 3.x (3B, 8B, 70B)
+**Open-weight dense ladder (5)** — 2 *within-family* lines: Llama 3.x (8B, 70B)
 and Gemma 3 (4B, 12B, 27B). A line inside one family is the best way to isolate size.
 
 | Model | OpenRouter ID | Params (dense) | $/M in–out | Role |
 |-------|---------------|----------------|------------|------|
-| Llama 3.2 3B | `meta-llama/llama-3.2-3b-instruct` | 3.2B | 0.05–0.33 | Llama line |
 | Llama 3.1 8B | `meta-llama/llama-3.1-8b-instruct` | 8B | 0.05–0.08 | Llama line |
 | Llama 3.3 70B | `meta-llama/llama-3.3-70b-instruct` | 70B | 0.59–0.79 | Llama line |
 | Gemma 3 4B | `google/gemma-3-4b-it` | 4B | 0.05–0.1 | Gemma line |
@@ -245,7 +244,7 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 9. **New `score.py`.** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label.
 10. **Check models and prices.** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
 11. **Small test run.** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
-12. **Full pilot run (6 open models).** The 6 open models answer the 300 new prompts (1,800 calls) and all 541 real IFEval prompts (3,246 calls). About 5,000 calls, about $2–3. Llama 3.3 70B runs again too. We do not reuse its Stage 1 answers. The 2 paid models come later, after their own test (see Future Considerations).
+12. **Full pilot run (5 open models).** The 5 open models answer the 300 new prompts (1,500 calls) and all 541 real IFEval prompts (2,705 calls). About 4,200 calls, about $2–3. Llama 3.2 3B was removed: its only provider on OpenRouter stayed busy (429). Llama 3.3 70B runs again too. We do not reuse its Stage 1 answers. The 2 paid models come later, after their own test (see Future Considerations).
 13. **Score and check.** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder before going on.
 
 **Phase 3: Analyze and report**

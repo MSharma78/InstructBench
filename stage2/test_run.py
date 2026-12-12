@@ -13,8 +13,8 @@ from generate import ask, load_prompts
 from score import score_one
 
 # the models to test: the names typed after the file name, for example: python test_run.py "Gemma 3 4B"
-# with no names: the 2 smallest models (the most likely to ramble or give empty answers)
-TEST_MODELS = sys.argv[1:] or ["Llama 3.2 3B", "Gemma 3 4B"]
+# with no names: the smallest model (the most likely to ramble or give empty answers)
+TEST_MODELS = sys.argv[1:] or ["Gemma 3 4B"]
 OUT = Path("responses_test")
 
 # the sample: 2 of our prompts for each k (12) + the first 6 of google's real prompts
