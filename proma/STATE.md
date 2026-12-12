@@ -36,6 +36,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-011 partly done: Gemma 3 4B test passed (18/18 ok, cost sent, 0 cut off). Llama 3.2 3B 429 (single provider busy); ask() retries raised to 8 tries / ~4 min; Llama 3.2 3B switched off in config.py for now. OpenRouter credit left: about $5.26.
 - TASK-012: Gemma 3 4B done (841 prompts, $0.06). 15 cut-offs (mostly IFEval k=1 long documents). Token limit changed to a fixed 4096 for every prompt and model. The 15 were asked again (new answers replace the old ones): 14 now ok (longest 2,688 tokens), 1 still cut off (a repetition loop at k=13).
 - TASK-012: Llama 3.1 8B done (841 prompts, $0.034). 826 ok, 15 cut off (all repetition loops), 0 empty. All passed drops below 50% at k=3. Total spent: $0.09.
+- TASK-012: Llama 3.3 70B done (841 prompts, $0.33). 827 ok, 14 cut off (all repetition loops), 0 empty. All passed below 50% at about k=5. Total spent: $0.42. Llama 3.2 3B background check stopped on request; do not test it again until I say.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.
