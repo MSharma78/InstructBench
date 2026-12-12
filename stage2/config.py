@@ -18,7 +18,8 @@ FIGURES_DIR = "figures"
 # run: True = run now, False: skip for now
 
 MODELS = [
-     {"name": "Llama 3.2 3B", "id": "meta-llama/llama-3.2-3b-instruct", "size": 3.2, "family": "llama", "run": True},
+     # run: False for now. its only provider on openrouter is busy (429). switch back to True when it is free.
+     {"name": "Llama 3.2 3B", "id": "meta-llama/llama-3.2-3b-instruct", "size": 3.2, "family": "llama", "run": False},
     {"name": "Llama 3.1 8B", "id": "meta-llama/llama-3.1-8b-instruct", "size": 8, "family": "llama", "run": True},
     {"name": "Llama 3.3 70B", "id": "meta-llama/llama-3.3-70b-instruct", "size": 70, "family": "llama", "run": True},
     {"name": "Gemma 3 4B", "id": "google/gemma-3-4b-it", "size": 4, "family": "gemma", "run": True},

@@ -58,8 +58,9 @@ def token_limit(p):
 def ask(model, p):
     # sends 1 prompt to 1 model. returns 1 record to save: the answer, its label and its cost.
     record = {"source": p["source"], "key": p["key"], "k": p["k"], "prompt": p["prompt"]}
-    # try up to 5 times (openrouter sometimes says "too many requests" or has a short error)
-    for attempt in range(5):
+    # try up to 8 times (openrouter sometimes says "too many requests" or has a short error)
+    # 8 tries, not 5: in the test run (TASK-011) a busy provider needed minutes, not seconds
+    for attempt in range(8):
         try:
             reply = client.chat.completions.create(
                 model=model["id"],
@@ -72,10 +73,10 @@ def ask(model, p):
             break
         except Exception as error:
             last_error = str(error)
-            # wait 1, 2, 4, 8, 16 seconds before the next try
-            time.sleep(2 ** attempt)
+            # wait 2, 4, 8, 16, 32, 60, 60, 60 seconds before the next try (about 4 minutes in total)
+            time.sleep(min(60, 2 ** (attempt + 1)))
     else:
-         # 5 failures: save the error, so the prompt is not skipped silently (the stage 1 bug)
+         # 8 failures: save the error, so the prompt is not skipped silently (the stage 1 bug)
         record.update(response=None, finish_reason=None, tokens=0, cost=0, label="api_error", error=last_error)
         return record
 
