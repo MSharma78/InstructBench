@@ -58,7 +58,7 @@ instruct_bench/
 │   └── compose.py       # NEW: sample compatible k-set, render prompt, emit IFEval record
 ├── topics.py            # NEW: bank of ≥60 fresh base writing tasks (anti-contamination)
 ├── build_dataset.py     # NEW: produce datasets/ifeval_stack_<tier>.jsonl (k-grid)
-├── generate.py          # CHANGED: grid loop, failure taxonomy, max_tokens(k)
+├── generate.py          # CHANGED: grid loop, failure taxonomy, fixed max_tokens
 ├── score.py             # CHANGED: per-instruction pass lists, failure-aware
 ├── analyze.py           # NEW: per-(model,k) aggregates, Wilson CIs, k*, GLMM
 ├── figures.py           # NEW: heatmap, scaling curves, capacity, serial-position
@@ -101,8 +101,8 @@ figures.py → figures/*.{png,pdf}  (phase-diagram heatmap, scaling curves, k* l
 - `truncated` — `finish_reason == "length"` (don't let a small cap fail length
   constraints artificially).
 - `refusal` — heuristic refusal detection (short + apology pattern).
-- **`max_tokens` scales with k and any length requirement:**
-  `max_tokens = min(1024 + 256*k + 2*words_required, 4096)`. The base was 512 at first. Stage 1 answers showed that 512 would cut off 15 Llama and 9 Gemma answers at k=1, and 1024 cuts off none.
+- **`max_tokens` is fixed at 4096 for every prompt and every model.**
+  It started as `min(1024 + 256*k + 2*words_required, 4096)`. The first full run (Gemma 3 4B) cut off 15 of 841 answers, mostly IFEval k=1 prompts that ask for long documents. A fixed limit is fairer (it cannot change with k) and costs almost nothing, because only written tokens are paid. The 15 cut-off prompts were asked again with 4096.
 - **Thinking is off for every model**, so all 8 models answer the same way.
 - `temperature = 0`; resumable JSONL cache by `(model, prompt key)` (existing
   pattern preserved). Reasoning models (mixed into the frontier band per
@@ -207,7 +207,7 @@ What can go wrong, and how we stop it:
 1. **Impossible prompts give low scores.** Fix: the clash list, the 1,000-set test, and the check against real IFEval.
 2. **k cannot go as high as 30.** Fix: find the highest possible k in Phase 1, and cap there.
 3. **Empty answers scored wrong (the Qwen trap).** Fix: error labels, and report both scores.
-4. **A cut-off answer fails a length rule.** Fix: the token limit grows with k, and cut-off answers get a label.
+4. **A cut-off answer fails a length rule.** Fix: a high fixed token limit (4096) for every prompt, and cut-off answers get a label.
 5. **The language checker gives different results each run.** Fix: a fixed seed.
 6. **Models give slightly different answers even at temperature 0** ([paper](https://arxiv.org/abs/2408.04667)). Fix: say so in the report. At mid/full, run the key prompts 3 times.
 7. **Reviewers say "this was already done".** Fix: show what is new (sizes + k together) and cite the 3 papers.
@@ -241,7 +241,7 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 7. **Test the prompts.** Make 1,000 instruction sets and write a perfect answer for each by code. Every answer must pass all its checks. Log the biggest k reached (we found 14).
 
 **Phase 2: Run and score**
-8. **New `generate.py`.** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit grows with k. Log the cost of every call and stop at $20. Resume after a crash.
+8. **New `generate.py`.** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit is a fixed 4096. Log the cost of every call and stop at $20. Resume after a crash.
 9. **New `score.py`.** Save one row per instruction, with the error label and the position in the list. Fixed seeds. Tests: an empty answer gives k labeled fails, not a crash. A cut-off answer gets a "cut off" label.
 10. **Check models and prices.** Confirm all 8 model IDs and prices on OpenRouter again, just before the run.
 11. **Small test run.** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.

@@ -26,7 +26,7 @@
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**
-  - [ ] `generate.py` records failure_class/finish_reason/usage; thinking off; scales max_tokens with k; stops at $20; resumes from cache
+  - [ ] `generate.py` records failure_class/finish_reason/usage; thinking off; fixed max_tokens 4096; stops at $20; resumes from cache
   - [ ] `score.py` emits per-instruction rows incl. gen_failure + position_index; langdetect seeded
   - [ ] Pilot run complete (8 models × 300 new prompts + 541 real IFEval prompts)
   - [ ] Synthetic k≤3 agrees with native IFEval within pre-registered margin; failure rates reported per model

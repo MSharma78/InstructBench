@@ -11,6 +11,8 @@
 
 import json
 import os
+import random
+import sys
 import time
 from pathlib import Path
 
@@ -44,15 +46,12 @@ def load_prompts():
 
 # Part 2
 def token_limit(p):
-    # how many tokens the answer may use: 1024, plus 256 for each instruction
-    # 1024, not 512: with 512, 15 llama and 9 gemma answers from stage 1 would have been cut off
-    limit = 1024 + 256 * p["k"]
-    # "at least 400 words" needs extra room: about 2 tokens per word
-    for v in p["kwargs"]:
-        if v.get("relation") == "at least" and v.get("num_words"):
-            limit += 2 * v["num_words"]
-    # never more than 4096
-    return min(limit, 4096)
+    # how many tokens the answer may use: the same 4096 for every prompt and every model
+    # fixed, not growing with k: then the limit can never be the reason a score changes with k.
+    # (the first gemma 3 4b run used 1024 + 256 per instruction. 15 of 841 answers were cut off,
+    #  mostly google's k=1 prompts that ask for long documents. those 15 were asked again with 4096.)
+    # costs almost nothing extra: we pay only for the tokens a model writes, not for the limit
+    return 4096
 
 # Part 3
 def ask(model, p):
@@ -121,40 +120,59 @@ def load_done(model):
 
 # Part 5
 def main():
+    # 1 model per run, and an optional batch size:
+    #   python generate.py "Gemma 3 4B" 100   -> the next 100 prompts of Gemma 3 4B
+    #   python generate.py "Gemma 3 4B"       -> all prompts of Gemma 3 4B that are not done yet
+    if len(sys.argv) < 2:
+        print('Usage: python generate.py "<model name>" [batch size]')
+        return
+    name = sys.argv[1]
+    batch = int(sys.argv[2]) if len(sys.argv) > 2 else None
+    model = next((m for m in MODELS if m["name"] == name), None)
+    if model is None:
+        print(f"Unknown model: {name}. Names in config.py: {[m['name'] for m in MODELS]}")
+        return
+    # the switched-off models (run: False) never run, even by name
+    if not model["run"]:
+        print(f"{name} has run: False in config.py. Switch it on first.")
+        return
+
     prompts = load_prompts()
+    # mixed order with a fixed seed: the first 100 already include every k and some ifeval prompts
+    # (in file order, the first 100 would be only our k=1 and k=2 prompts)
+    random.Random(0).shuffle(prompts)
     Path(RESPONSES_DIR).mkdir(exist_ok=True)
-    # what all models spent so far (read from the saved answer files)
-    spent = sum(load_done(m)[1] for m in MODELS if m["run"])
+    # what all models spent so far (read from all saved answer files), so $20 covers the whole study
+    spent = sum(load_done(m)[1] for m in MODELS)
 
-    for model in MODELS:
-        # skip the models that are switched off (the 2 paid ones)
-        if not model["run"]:
-            continue
-        done, _ = load_done(model)
-        todo = [p for p in prompts if (p["source"], p["key"]) not in done]
-        print(f"{model['name']}: {len(todo)} prompts to go")
-        empties = 0
+    done, _ = load_done(model)
+    todo = [p for p in prompts if (p["source"], p["key"]) not in done]
+    # this run does only the next batch
+    if batch:
+        todo = todo[:batch]
+    print(f"{name}: {len(done)} done, {len(todo)} in this run, ${spent:.4f} spent so far")
+    empties = 0
 
-        # "a" adds to the end of the file, so old answers stay
-        with open(response_file(model), "a", encoding="utf-8") as f:
-            for p in todo:
-                # stop everything at the cost limit
-                if spent >= MAX_COST:
-                    print(f"Stopped: spent ${spent:.2f}, the limit is ${MAX_COST}")
+    # "a" adds to the end of the file, so old answers stay
+    with open(response_file(model), "a", encoding="utf-8") as f:
+        for p in todo:
+            # stop at the cost limit
+            if spent >= MAX_COST:
+                print(f"Stopped: spent ${spent:.2f}, the limit is ${MAX_COST}")
+                return
+            record = ask(model, p)
+            f.write(json.dumps(record) + "\n")
+            # save to disk now, so a crash loses nothing
+            f.flush()
+            spent += record["cost"]
+            # stop after 10 empty answers (the qwen problem)
+            if record["label"] == "empty":
+                empties += 1
+                if empties >= 10:
+                    print(f"{name}: 10 empty answers, stopped. Check it.")
                     return
-                record = ask(model, p)
-                f.write(json.dumps(record) + "\n")
-                # save to disk now, so a crash loses nothing
-                f.flush()
-                spent += record["cost"]
-                # stop this model after 10 empty answers (the qwen problem)
-                if record["label"] == "empty":
-                    empties += 1
-                    if empties >= 10:
-                        print(f"{model['name']}: 10 empty answers, stopped this model. Check it.")
-                        break
 
-    print(f"Done. Spent ${spent:.2f}")
+    print(f"Done: {name}, {len(todo)} prompts. Spent ${spent:.4f} in total so far.")
 
 
 # runs main() only when i start this file, not when another file imports it

@@ -77,7 +77,7 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 - **status:** done
 - **epic:** EPIC-02
 - **blocked_by:** (none)
-- **summary:** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit grows with k. Log the cost of every call and stop at $20. Resume after a crash. (ADR-007)
+- **summary:** For each answer, save the error label, the stop reason, and the token count. Thinking is off. The token limit is a fixed 4096. Log the cost of every call and stop at $20. Resume after a crash. (ADR-007)
 - **outcome:** stage2/generate.py: loads 841 prompts (300 pilot + 541 IFEval, tagged by source), token limit 1024 + 256*k (+2 per required word, max 4096; base raised from 512 after Stage 1 answers showed 512 would cut off 15 Llama and 9 Gemma answers), one call with 5 retries, labels ok/empty/cut_off/api_error, cost from OpenRouter, resume, $20 stop, stop a model after 10 empty answers. Tested with a fake model: stop, empty-stop and resume work. To check in TASK-011: OpenRouter cost field, token limits at k=5-13.
 
 ### TASK-007 — Test the prompts
