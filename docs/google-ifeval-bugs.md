@@ -27,6 +27,14 @@ All line numbers are in `instruction_following_eval/instructions.py` (Google's o
 - **Effect:** Every answer has at least 1 sentence, so no answer can pass this instruction.
 - **My fix:** `ok()` in `stage2/compose.py` throws away any prompt with "less than 1 sentence".
 
+## 4. An answer with no words passes the language checks
+
+- **Where:** `ResponseLanguageChecker.check_following` (line 159), `CapitalLettersEnglishChecker.check_following` (line 1417), `LowercaseLettersEnglishChecker.check_following` (line 1449)
+- **Found in:** Stage 2, TASK-013 (scoring)
+- **What happens:** These checks use `langdetect` to find the answer's language. When the answer has no letters, `langdetect` fails, and the code counts the instruction as followed (`return True`). Example: IFEval prompt 2225 asks for an answer in Korean. Llama 3.3 70B answered only `, . , . , , . , . , .` and it passed.
+- **Effect:** An empty or broken answer can pass a language instruction. The score goes up by mistake.
+- **My fix:** none yet. It affects 1 answer in the pilot.
+
 ## Note
 
 Bugs 2 and 3 only happen when the code picks settings at random, which is what Stage 2 does to build new prompts. The 541 original IFEval prompts have fixed settings, so they are not affected.

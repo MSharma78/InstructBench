@@ -22,21 +22,21 @@
 ---
 
 ### EPIC-02 — Grid Generation & Scoring
-- **status:** active
+- **status:** done
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**
   - [x] `generate.py` records failure_class/finish_reason/usage; thinking off; fixed max_tokens 4096; stops at $20; resumes from cache
   - [x] `score.py` emits per-instruction rows incl. gen_failure + position_index; langdetect seeded
   - [x] Pilot run complete (5 open models × 300 new prompts + 541 real IFEval prompts; paid models later)
-  - [ ] Synthetic k≤3 agrees with native IFEval within pre-registered margin; failure rates reported per model
+  - [x] Synthetic k≤3 agrees with native IFEval within pre-registered margin; failure rates reported per model
 - **blocked_by:** EPIC-01
 - **blocks:** EPIC-03
 
 ---
 
 ### EPIC-03 — Analysis, Figures & Scale-Up Decision
-- **status:** planned
+- **status:** active
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**

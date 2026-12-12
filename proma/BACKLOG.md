@@ -6,17 +6,10 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-013 — Score and check
-- **status:** open
-- **epic:** EPIC-02
-- **blocked_by:** (none)
-- **summary:** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder. GATE for EPIC-02. (ADR-001)
-- **outcome:** (filled on completion)
-
 ### TASK-014 — Analyze (analyze.py)
-- **status:** blocked
+- **status:** open
 - **epic:** EPIC-03
-- **blocked_by:** TASK-013
+- **blocked_by:** (none)
 - **summary:** Error ranges, both scores (with and without empty answers), k* for each model (or "k* > 13"), and the position-in-the-list check. Plus the study aims (plan, Statistics items 7–12): independence baseline, shape of the drop and knee, 9 type groups and position at k≥5, family comparison, trade-off ranking, instruction vs prompt level.
 - **outcome:** (filled on completion)
 
@@ -44,6 +37,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-013 — Score and check
+- **status:** done
+- **epic:** EPIC-02
+- **blocked_by:** (none)
+- **summary:** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder. GATE for EPIC-02. (ADR-001)
+- **outcome:** score.py run on all answers: 12,170 rows in stage2/scores/per_instruction.jsonl (2,434 instructions per model x 5), 0 answers missing. Instructions followed (strict, all 841 prompts): Llama 3.1 8B 76.0%, Gemma 3 4B 81.2%, Gemma 3 12B 84.7%, Gemma 3 27B 86.1%, Llama 3.3 70B 87.9%. Fairness check (stage2/check.py, k=1 to 3, ours vs Google's, strict): Llama 3.1 8B 83.3 vs 81.7 (1.7), Llama 3.3 70B 90.3 vs 92.7 (2.4), Gemma 3 4B 82.3 vs 84.7 (2.3), Gemma 3 12B 87.7 vs 87.6 (0.0), Gemma 3 27B 90.0 vs 88.1 (1.9). All 5 pass the ±5 limit, biggest difference 2.4. No bias one way. Google bug 4 found (an answer with no words passes the language checks). Answer labels per model are in the TASK-012 lines of STATE.md.
 
 ### TASK-012 — Full pilot run (5 open models)
 - **status:** done
