@@ -126,6 +126,15 @@ failed **but tagged**, so analysis can report both "IF on valid responses" and
 5. **Main score: % of instructions followed.** This score changes smoothly. A strict "all instructions passed" score can drop suddenly and mislead you (Schaeffer et al., [paper](https://arxiv.org/abs/2304.15004)). Report "all passed" as the second score. Also check the ManyIFEval idea that all-pass ≈ (single pass rate)^k.
 6. **Position in the list.** Does a model forget the instructions in the middle of the list more than the ones at the start or end? (Liu et al., "lost in the middle".) Position = `(j−1)/(k−1)`, from 0 (first) to 1 (last).
 
+**My study aims (all from the 841 prompts, no new runs):**
+
+7. **Independence baseline (aim 1).** Get each type's pass rate when it is alone (the 355 prompts with k=1, ours and Google's). Multiply them to predict the rate at k. Compare the prediction with the real rate. Worse than the prediction = the instructions get in each other's way. Better = they help each other.
+8. **Shape of the drop (aim 2).** Fit 3 shapes to each model's scores over k: linear, exponential, and cliff (the S-curve in item 4). Pick the best fit. There are only 6 k levels, so we keep it to these 3. Find where each model's knee is.
+9. **Type and position (aim 3).** Pass rate for each of Google's 9 type groups (the part of the instruction ID before the colon, for example `keywords`, `length_constraints`, `detectable_format`). Groups, not the 25 single types, so each group has enough data. For position: start, middle, and end of the list, at k≥5 only.
+10. **Family comparison (aim 5).** Gemma 4B→12B→27B and Llama 8B→70B. Llama has only 2 sizes, so we only say which size is better, not how the trend goes.
+11. **Trade-offs (aim 6).** Rank the type groups by how well they survive from k=1 to k=13. Does a model keep some kinds of instructions and drop others, and is it the same for every model?
+12. **Instruction level and prompt level (aim 7).** Report both scores (item 5), strict and loose.
+
 ### Figures
 
 1. **Heatmap (main figure).** A colored grid. Each row is a model, from smallest to biggest. Each column is a k (1, 2, 3, 5, 8, 13). Each box shows the % of instructions that model followed at that k, as a color. It shows at a glance where models start to fail. The color turns at 50%.
@@ -133,6 +142,10 @@ failed **but tagged**, so analysis can report both "IF on valid responses" and
 3. **Capacity chart.** The x-axis is model size, and the y-axis is k\*, the number of instructions a model can follow before it breaks. One point per model, with a fitted line. This is the main result: "a model of size N can follow about k instructions."
 4. **Paid models (frontier).** GPT-5.1 and Claude Sonnet 5.5 drawn on top of the open-model curve. Their sizes are not public, so they appear as a band. It shows which open-model size they act like.
 5. **Position in the list.** For each size group: does the model miss the instructions at the start, the middle, or the end of the list more often?
+6. **Shape of the drop.** For each model: its real scores over k, with the best-fit shape drawn through them and its knee marked.
+7. **Baseline vs real.** For each model: the predicted all-passed rate (from the single pass rates) and the real one, over k.
+8. **Type groups.** Pass rate of each of the 9 type groups over k, for each model.
+9. **Trade-offs.** Ranking of the type groups from k=1 to k=13: which ones survive and which ones drop.
 
 ## Pilot Model Grid (exact OpenRouter IDs)
 
@@ -248,10 +261,10 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 13. **Score and check.** Score every answer. At k=1 to 3, our new prompts must score within ±5 points of the real IFEval prompts for each model. If not, find the bug in the prompt builder before going on.
 
 **Phase 3: Analyze and report**
-14. **Analyze** (`analyze.py`). Error ranges, both scores (with and without empty answers), k\* for each model (or "k\* > 13"), and the position-in-the-list check.
-15. **Charts** (`figures.py`). Draw the 5 figures.
+14. **Analyze** (`analyze.py`). Error ranges, both scores (with and without empty answers), k\* for each model (or "k\* > 13"), the position-in-the-list check, and my study aims (Statistics items 7–12).
+15. **Charts** (`figures.py`). Draw the figures (the paid-model figure comes later, with the paid models).
 16. **One command** (`run_pilot.py`). Runs the whole chain from build to charts.
-17. **Report.** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid.
+17. **Report.** Write up the results, with one section for each study aim, update `README.md` for Stage 2, and decide if we go on to mid.
 
 ## Future Considerations
 - Paid models (GPT-5.1, Claude Sonnet 5.5): test first on about 20 prompts each (empty answers, cut-offs, thinking tokens), then run them.
@@ -259,6 +272,9 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 - Position-controlled ablation (shuffle vs fixed instruction order).
 - Per-instruction-type difficulty atlas; conflict-aware "hardest pairs".
 - Paper draft (intro positions against ManyIFEval + IFScale).
+- More prompts per k, so single types and single pairs have enough data.
+- Error types (aim 4): omission, partial compliance, over-generalization, and collateral damage (one instruction followed breaks another). Do it fully when we have more prompts.
+- Interventions: ask the model to self-check or to list the constraints first, generate then revise for each group of constraints, group or reorder instructions by priority, and compare how much each helps at low k and high k.
 
 ## Sources & References
 

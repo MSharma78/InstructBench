@@ -6,20 +6,6 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-011 — Small test run
-- **status:** done
-- **epic:** EPIC-02
-- **blocked_by:** (none)
-- **summary:** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
-- **outcome:** stage2/test_run.py (uses the real ask() and score_one()). Gemma 3 4B: 18/18 ok, 0 empty, 0 cut off, cost sent for every call ($0.0012 total), longest answer 977 tokens, 75.3% instructions followed. Llama 3.2 3B: every call failed with 429 — its only OpenRouter provider (Parasail) is rate-limited upstream. Fix: ask() now tries 8 times with waits up to 60 s (about 4 minutes). Llama 3.2 3B tried again later: still busy, so it was removed from the study. All other models have 4-7 providers.
-
-### TASK-012 — Full pilot run (5 open models)
-- **status:** done
-- **epic:** EPIC-02
-- **blocked_by:** (none)
-- **summary:** The 5 open models answer the 300 new prompts (1,500 calls) and all 541 real IFEval prompts (2,705 calls). About 4,200 calls. Llama 3.3 70B runs again too. The 2 paid models come later. (ADR-006)
-- **outcome:** 5 models x 841 answers in stage2/responses/ (Gemma 3 4B, 12B, 27B, Llama 3.1 8B, 3.3 70B). Total cost $0.64. Llama 3.2 3B removed: its only provider stayed busy (429).
-
 ### TASK-013 — Score and check
 - **status:** open
 - **epic:** EPIC-02
@@ -31,14 +17,14 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 - **status:** blocked
 - **epic:** EPIC-03
 - **blocked_by:** TASK-013
-- **summary:** Error ranges, both scores (with and without empty answers), k* for each model (or "k* > 13"), and the position-in-the-list check.
+- **summary:** Error ranges, both scores (with and without empty answers), k* for each model (or "k* > 13"), and the position-in-the-list check. Plus the study aims (plan, Statistics items 7–12): independence baseline, shape of the drop and knee, 9 type groups and position at k≥5, family comparison, trade-off ranking, instruction vs prompt level.
 - **outcome:** (filled on completion)
 
 ### TASK-015 — Charts (figures.py)
 - **status:** blocked
 - **epic:** EPIC-03
 - **blocked_by:** TASK-014
-- **summary:** Draw the 5 figures. (ADR-002, ADR-004)
+- **summary:** Draw the figures in the plan: heatmap, size curves, capacity, position, shape of the drop, baseline vs real, type groups, trade-offs. The paid-model figure comes later. (ADR-002, ADR-004)
 - **outcome:** (filled on completion)
 
 ### TASK-016 — One command (run_pilot.py)
@@ -52,12 +38,26 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 - **status:** blocked
 - **epic:** EPIC-03
 - **blocked_by:** TASK-016
-- **summary:** Write up the results, update `README.md` for Stage 2, and decide if we go on to mid. Include the Google IFEval bugs listed in docs/google-ifeval-bugs.md.
+- **summary:** Write up the results, with one section for each study aim, update `README.md` for Stage 2, and decide if we go on to mid. Include the Google IFEval bugs listed in docs/google-ifeval-bugs.md.
 - **outcome:** (filled on completion)
 
 ---
 
 ## Completed
+
+### TASK-012 — Full pilot run (5 open models)
+- **status:** done
+- **epic:** EPIC-02
+- **blocked_by:** (none)
+- **summary:** The 5 open models answer the 300 new prompts (1,500 calls) and all 541 real IFEval prompts (2,705 calls). About 4,200 calls. Llama 3.3 70B runs again too. The 2 paid models come later. (ADR-006)
+- **outcome:** 5 models x 841 answers in stage2/responses/ (Gemma 3 4B, 12B, 27B, Llama 3.1 8B, 3.3 70B). Total cost $0.64. Llama 3.2 3B removed: its only provider stayed busy (429).
+
+### TASK-011 — Small test run
+- **status:** done
+- **epic:** EPIC-02
+- **blocked_by:** (none)
+- **summary:** Run a few prompts on 1 or 2 cheap models. Count the empty and cut-off answers, and fix the token limit if needed.
+- **outcome:** stage2/test_run.py (uses the real ask() and score_one()). Gemma 3 4B: 18/18 ok, 0 empty, 0 cut off, cost sent for every call ($0.0012 total), longest answer 977 tokens, 75.3% instructions followed. Llama 3.2 3B: every call failed with 429 — its only OpenRouter provider (Parasail) is rate-limited upstream. Fix: ask() now tries 8 times with waits up to 60 s (about 4 minutes). Llama 3.2 3B tried again later: still busy, so it was removed from the study. All other models have 4-7 providers.
 
 ### TASK-010 — Check models and prices
 - **status:** done
