@@ -365,6 +365,102 @@ def print_part4(table):
             print(f"  {t['k']:>3}  {inst:36}  {prompt}")
 
 
+# Part 5
+
+# type groups: google's 9 groups = the part of the instruction name before the colon
+#   (for example "keywords:existence" -> keywords). groups, not the 25 single types, so each has enough data.
+# a. the pass rate (strict) of each group at each k, and "solo" = alone (the 355 k=1 prompts, as in part 4).
+# b. trade-offs: how much each group drops from solo to high k (k=8 and 13 together, for more data).
+#    rank 1 = drops the least (the model keeps it). is the ranking the same for every model?
+# 2 groups are special: "combination" is only used alone (k=1), so it has no trade-off.
+#   "language" clashes with many types, so it is rare in long lists (marked "few" when under 20 instructions).
+
+HIGH_K = [8, 13]
+FEW = 20
+
+
+def group(instruction):
+    # "keywords:existence" -> "keywords"
+    return instruction.split(":")[0]
+
+
+def part5_type_groups(rows, solo_rows):
+    # a. one line per model, group and k (k = "solo" for the 355 alone prompts)
+    groups_table = []
+    # b. one line per model and group
+    trade_table = []
+    for model in MODELS:
+        mine = [r for r in rows if r["model"] == model["name"]]
+        if not mine:
+            continue
+        solo_mine = [r for r in solo_rows if r["model"] == model["name"]]
+        names = sorted({group(r["instruction"]) for r in solo_mine})
+        for name in names:
+            solo = [int(r["strict"]) for r in solo_mine if group(r["instruction"]) == name]
+            for k in ["solo"] + K_LEVELS:
+                picked = solo if k == "solo" else [int(r["strict"]) for r in mine if r["k"] == k and group(r["instruction"]) == name]
+                if not picked:
+                    continue
+                low, high = wilson(sum(picked), len(picked))
+                groups_table.append({
+                    "model": model["name"], "size": model["size"], "family": model["family"], "group": name, "k": k,
+                    "instructions": len(picked), "rate": round(100 * np.mean(picked), 1),
+                    "low": round(low, 1), "high": round(high, 1),
+                })
+
+            # trade-off: solo rate vs high k rate
+            high_k = [int(r["strict"]) for r in mine if r["k"] in HIGH_K and group(r["instruction"]) == name]
+            if not high_k:
+                continue
+            solo_rate, high_rate = 100 * np.mean(solo), 100 * np.mean(high_k)
+            trade_table.append({
+                "model": model["name"], "size": model["size"], "family": model["family"], "group": name,
+                "solo_rate": round(solo_rate, 1), "high_k_rate": round(high_rate, 1),
+                "drop": round(solo_rate - high_rate, 1), "high_k_instructions": len(high_k),
+                "few": "yes" if len(high_k) < FEW else "no",
+            })
+
+    # rank the groups inside each model: 1 = smallest drop (kept best)
+    # groups marked "few" get no rank: with so little data their drop is mostly noise
+    for model in {t["model"] for t in trade_table}:
+        lines = sorted([t for t in trade_table if t["model"] == model and t["few"] == "no"], key=lambda t: t["drop"])
+        for i, t in enumerate(lines, 1):
+            t["rank"] = i
+        for t in trade_table:
+            if t["model"] == model and t["few"] == "yes":
+                t["rank"] = ""
+    return groups_table, trade_table
+
+
+def same_order(trade_table):
+    # do the models rank the groups the same way? average spearman correlation over every pair of models
+    # (1 = the same order, 0 = no relation, -1 = the opposite order). groups marked "few" are left out.
+    from itertools import combinations
+    from scipy.stats import spearmanr
+    models = sorted({t["model"] for t in trade_table})
+    names = sorted({t["group"] for t in trade_table if t["few"] == "no"})
+    drop = {(t["model"], t["group"]): t["drop"] for t in trade_table}
+    pairs = [spearmanr([drop[(a, g)] for g in names], [drop[(b, g)] for g in names])[0] for a, b in combinations(models, 2)]
+    return round(float(np.mean(pairs)), 2), names
+
+
+def print_part5(trade_table):
+    models = [m["name"] for m in MODELS if any(t["model"] == m["name"] for t in trade_table)]
+    names = sorted({t["group"] for t in trade_table})
+    line = {(t["model"], t["group"]): t for t in trade_table}
+    print("\ntrade-offs: drop from solo to k=8+13 (points), rank 1 = kept best")
+    print(f"{'group':20}" + "".join(f"{m:>16}" for m in models))
+    for name in names:
+        cells = ""
+        for m in models:
+            t = line.get((m, name))
+            rank = f"(#{t['rank']})" if t and t["rank"] else "(-) "
+            cells += f"{t['drop']:9.1f} {rank}{'*' if t['few'] == 'yes' else ' '}" if t else f"{'-':>16}"
+        print(f"{name:20}{cells}")
+    rho, used = same_order(trade_table)
+    print(f"* = fewer than {FEW} instructions at k=8+13. same order across models (spearman, {len(used)} groups): {rho}")
+
+
 # Helpers: save a csv and print a summary
 
 def save(name, table):
@@ -397,7 +493,7 @@ def print_part1(table):
 #   python analyze.py 3     -> only part 3 (part 2 takes about 30 seconds, so this saves time)
 if __name__ == "__main__":
     import sys
-    parts = sys.argv[1:] or ["1", "2", "3", "4"]
+    parts = sys.argv[1:] or ["1", "2", "3", "4", "5"]
     rows = load_rows()
     if "1" in parts:
         table = part1_main_table(rows)
@@ -415,6 +511,11 @@ if __name__ == "__main__":
         table = part4_baseline(rows, load_solo_rows())
         save("baseline.csv", table)
         print_part4(table)
+    if "5" in parts:
+        groups_table, trade_table = part5_type_groups(rows, load_solo_rows())
+        save("type_groups.csv", groups_table)
+        save("tradeoffs.csv", trade_table)
+        print_part5(trade_table)
 
 
 # Result: part 1, main table, 5 open models (all answers, strict). saved in results/main_table.csv
@@ -505,7 +606,7 @@ if __name__ == "__main__":
 #
 # what it shows:
 # - instructions get in each other's way, and more so as k grows. at k=1 to 3 the real scores match the prediction.
-#   from k=5 or 8 they fall below it. at k=13 every model follows 7 to 17 points fewer instructions than its solo rates predict.
+#   from k=5 or 8 they fall below it. at k=13 every model follows 6 to 17 points fewer instructions than its solo rates predict.
 # - so the drop is not only "more chances to fail": each instruction also gets harder when many others are in the list.
 # - llama 70B interferes the most for prompts fully passed: predicted 28% at k=13, real 2%.
 #   its solo rates are the highest, but they do not carry over to long lists.
@@ -514,3 +615,30 @@ if __name__ == "__main__":
 #   which explains part of the k=5 bump seen in part 1.
 # - gemma 27B "help" at k=1 and 2 is not real help: the solo rates mix in google's k=1 prompts, which this model
 #   found harder than ours (check.py: 88.1% google vs 90.0% ours). so the prediction is a bit low at small k.
+
+
+# Result: part 5, type groups and trade-offs (strict). saved in results/type_groups.csv and results/tradeoffs.csv
+# drop = solo rate - rate at k=8+13 (points). rank 1 = kept best. * = fewer than 20 instructions at k=8+13 (no rank).
+# group                   Llama 3.1 8B   Llama 3.3 70B      Gemma 3 4B     Gemma 3 12B     Gemma 3 27B
+# change_case               7.6 (#2)      27.8 (#6)      21.2 (#6)      23.8 (#6)       9.4 (#6)
+# detectable_content       26.5 (#6)       0.8 (#3)      -4.5 (#2)      -2.7 (#2)       0.0 (#3)
+# detectable_format        10.9 (#4)       6.7 (#4)       8.6 (#5)      16.0 (#5)       7.5 (#5)
+# keywords                 -5.0 (#1)      -2.9 (#1)      -5.7 (#1)     -15.4 (#1)      -9.8 (#1)
+# language                  0.0 (-) *      0.0 (-) *    -61.1 (-) *    -50.0 (-) *    -44.4 (-) *
+# length_constraints       34.7 (#7)      17.0 (#5)      28.6 (#7)      28.7 (#7)      26.3 (#7)
+# punctuation               7.7 (#3)       0.0 (#2)       0.2 (#3)       0.0 (#3)       1.4 (#4)
+# startend                 13.9 (#5)      34.4 (#7)       7.3 (#4)       4.3 (#4)      -1.7 (#2)
+# same order across models (spearman, 7 groups): 0.61
+#
+# what it shows:
+# - models do make trade-offs, and mostly the same ones (spearman 0.61, fairly similar order).
+# - length rules are dropped first: last place for 4 of 5 models, 17 to 35 points down.
+#   at k=8+13 only 43-70% of length rules are followed (words, sentences, paragraphs).
+# - keywords are kept best by every model (rank 1). they even score a bit higher in long lists than alone.
+#   careful: google's solo keyword prompts include harder kinds (for example letter counts), so part of this is the type mix.
+# - punctuation (no commas) is kept well by every model (0 to 8 points down).
+# - change of case (all capitals, all lowercase) drops a lot for 4 of 5 models (21-28 points). llama 8B is the exception.
+# - start/end rules: llama 70B drops 34 points (100% -> 66%), the other models little.
+# - llama 8B is the odd one: it drops content rules (placeholders, postscript) by 27 points; the others do not.
+# - language is too rare in long lists to judge (it clashes with many types; only 4 at k=8+13).
+#   side note: gemma follows "answer in language X" alone only 39-56% of the time (llama 100%).
