@@ -41,8 +41,8 @@
 - **closed:** (empty)
 - **exit_criteria:**
   - [x] `analyze.py` outputs results/main_table.csv (Wilson CI + clustered SE), results/capacity.csv (k* per model w/ CI), and 6 more result files (shape, baseline, type_groups, tradeoffs, position, family)
-  - [ ] `figures.py` produces phase-diagram heatmap, open-weight scaling curves, k*(N) law, frontier overlay, serial-position
-  - [ ] Draft phase diagram shows degradation-in-k + visible size effect with CIs
+  - [x] `figures.py` produces phase-diagram heatmap, open-weight scaling curves, k*(N) law, serial-position, plus shape, baseline, type groups, trade-offs (frontier overlay waits for the paid models)
+  - [x] Draft phase diagram shows degradation-in-k + visible size effect with CIs
   - [ ] Go/no-go decision recorded on scaling to Mid/Full
 - **blocked_by:** EPIC-02
 - **blocks:** (paper draft — future)

@@ -6,17 +6,10 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-015 — Charts (figures.py)
+### TASK-016 — One command (run_pilot.py)
 - **status:** open
 - **epic:** EPIC-03
 - **blocked_by:** (none)
-- **summary:** Draw the figures in the plan: heatmap, size curves, capacity, position, shape of the drop, baseline vs real, type groups, trade-offs. The paid-model figure comes later. (ADR-002, ADR-004)
-- **outcome:** (filled on completion)
-
-### TASK-016 — One command (run_pilot.py)
-- **status:** blocked
-- **epic:** EPIC-03
-- **blocked_by:** TASK-015
 - **summary:** Runs the whole chain from build to charts.
 - **outcome:** (filled on completion)
 
@@ -30,6 +23,15 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ---
 
 ## Completed
+
+### TASK-015 — Charts (figures.py)
+- **status:** done
+- **epic:** EPIC-03
+- **blocked_by:** (none)
+- **summary:** Draw the figures in the plan: heatmap, size curves, capacity, position, shape of the drop, baseline vs real, type groups, trade-offs. The paid-model figure comes later. (ADR-002, ADR-004)
+- **outcome:** stage2/figures.py, 8 parts, 8 png files in stage2/figures/ (python figures.py, or some parts: python figures.py 2 5). Model colors fixed and checked with the colorblind validator (all pass); llama = circle, gemma = square. Every figure opened and checked. analyze.py part 3 now also saves the 2 numbers of each shape in shape.csv (AIC values unchanged), so figure 4 can draw the curves. Paid-model figure waits for the paid models.
+  - Part 1 done: figures/1_heatmap.png (2 heatmaps: instructions followed and prompts fully passed, models by size, numbers in every box).
+  - Parts 2-8 done: 2_size_curves, 3_capacity, 4_shape, 5_baseline, 6_type_groups, 7_tradeoffs (thin language row in gray), 8_position.
 
 ### TASK-014 — Analyze (analyze.py)
 - **status:** done

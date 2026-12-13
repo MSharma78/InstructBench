@@ -218,7 +218,8 @@ SHAPES = {
 
 
 def fit_shape(shape, results):
-    # results = (k, 1 or 0) pairs. returns the AIC of the best fit of this shape.
+    # results = (k, 1 or 0) pairs. returns the AIC of the best fit of this shape, and its 2 numbers (a, b)
+    # (the 2 numbers are saved, so figures.py can draw the curve)
     formula, start = SHAPES[shape]
     k = np.array([x[0] for x in results], dtype=float)
     passed = np.array([x[1] for x in results], dtype=float)
@@ -230,7 +231,7 @@ def fit_shape(shape, results):
 
     best = minimize(badness, x0=start, method="Nelder-Mead")
     # AIC = 2 x (number of fitted numbers) + 2 x badness
-    return 2 * 2 + 2 * best.fun
+    return 2 * 2 + 2 * best.fun, best.x
 
 
 def knee(results):
@@ -251,7 +252,8 @@ def part3_shape(rows):
                 results = prompt_results(rows, model["name"], "strict")
             else:
                 results = [(r["k"], int(r["strict"])) for r in rows if r["model"] == model["name"]]
-            aic = {shape: fit_shape(shape, results) for shape in SHAPES}
+            fits = {shape: fit_shape(shape, results) for shape in SHAPES}
+            aic = {shape: fits[shape][0] for shape in SHAPES}
             ranked = sorted(aic, key=aic.get)
             gap = aic[ranked[1]] - aic[ranked[0]]
             step, fall = knee(results)
@@ -262,6 +264,8 @@ def part3_shape(rows):
                 "best": ranked[0], "second": ranked[1], "gap": round(gap, 1),
                 "clear": "yes" if gap >= 2 else "no",
                 "knee": step, "knee_fall_per_instruction": fall,
+                # the 2 numbers of each shape (for drawing the curves)
+                **{f"{shape}_{name}": round(float(fits[shape][1][i]), 4) for shape in SHAPES for i, name in enumerate("ab")},
             })
     return table
 

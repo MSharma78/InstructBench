@@ -1,11 +1,11 @@
-model,size,family,score,aic_linear,aic_exponential,aic_cliff,best,second,gap,clear,knee,knee_fall_per_instruction
-Llama 3.1 8B,8,llama,prompts,258.4,262.3,263.8,linear,exponential,3.9,yes,2->3,30.0
-Llama 3.1 8B,8,llama,instructions,1826.5,1826.4,1827.1,exponential,linear,0.1,no,2->3,10.3
-Llama 3.3 70B,70,llama,prompts,276.7,274.1,271.5,cliff,exponential,2.7,yes,2->3,24.0
-Llama 3.3 70B,70,llama,instructions,1318.3,1318.2,1318.4,exponential,linear,0.0,no,2->3,7.7
-Gemma 3 4B,4,gemma,prompts,307.4,301.3,305.4,exponential,cliff,4.0,yes,2->3,26.0
-Gemma 3 4B,4,gemma,instructions,1617.8,1618.0,1621.0,linear,exponential,0.2,no,2->3,6.0
-Gemma 3 12B,12,gemma,prompts,285.2,275.0,275.0,cliff,exponential,0.1,no,2->3,26.0
-Gemma 3 12B,12,gemma,instructions,1439.4,1439.3,1439.1,cliff,exponential,0.2,no,2->3,8.7
-Gemma 3 27B,27,gemma,prompts,286.0,276.9,274.7,cliff,exponential,2.2,yes,2->3,22.0
-Gemma 3 27B,27,gemma,instructions,1339.1,1339.1,1339.4,exponential,linear,0.0,no,2->3,7.3
+model,size,family,score,aic_linear,aic_exponential,aic_cliff,best,second,gap,clear,knee,knee_fall_per_instruction,linear_a,linear_b,exponential_a,exponential_b,cliff_a,cliff_b
+Llama 3.1 8B,8,llama,prompts,258.4,262.3,263.8,linear,exponential,3.9,yes,2->3,30.0,0.9427,0.1116,1.2092,0.3003,1.1034,2.2478
+Llama 3.1 8B,8,llama,instructions,1826.5,1826.4,1827.1,exponential,linear,0.1,no,2->3,10.3,0.8728,0.0166,0.8814,0.0225,3.7831,0.5682
+Llama 3.3 70B,70,llama,prompts,276.7,274.1,271.5,cliff,exponential,2.7,yes,2->3,24.0,0.9396,0.0713,1.1472,0.2002,1.4403,2.2129
+Llama 3.3 70B,70,llama,instructions,1318.3,1318.2,1318.4,exponential,linear,0.0,no,2->3,7.7,0.9208,0.0078,0.9226,0.0091,6.2396,0.4198
+Gemma 3 4B,4,gemma,prompts,307.4,301.3,305.4,exponential,cliff,4.0,yes,2->3,26.0,0.8092,0.0612,1.0749,0.2207,1.2166,1.7679
+Gemma 3 4B,4,gemma,instructions,1617.8,1618.0,1621.0,linear,exponential,0.2,no,2->3,6.0,0.8707,0.0091,0.872,0.0112,6.1169,0.3276
+Gemma 3 12B,12,gemma,prompts,285.2,275.0,275.0,cliff,exponential,0.1,no,2->3,26.0,0.9042,0.0686,1.1744,0.2211,1.3666,2.1668
+Gemma 3 12B,12,gemma,instructions,1439.4,1439.3,1439.1,cliff,exponential,0.2,no,2->3,8.7,0.9099,0.0092,0.9124,0.0111,5.6088,0.4449
+Gemma 3 27B,27,gemma,prompts,286.0,276.9,274.7,cliff,exponential,2.2,yes,2->3,22.0,0.9352,0.07,1.1566,0.2004,1.4406,2.1705
+Gemma 3 27B,27,gemma,instructions,1339.1,1339.1,1339.4,exponential,linear,0.0,no,2->3,7.3,0.9251,0.0088,0.9272,0.0103,5.7287,0.4692

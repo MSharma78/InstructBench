@@ -2,9 +2,9 @@
 
 - **state:** active
 - **current_epic:** EPIC-03 — Analysis, Figures & Scale-Up Decision
-- **current_task:** TASK-015 — Charts (figures.py)
+- **current_task:** TASK-016 — One command (run_pilot.py)
 - **task_started:** (none)
-- **last_completed:** TASK-014 — Analyze (analyze.py)
+- **last_completed:** TASK-015 — Charts (figures.py)
 - **session_start:** 2026-06-28
 
 ## Open Flags
@@ -50,6 +50,8 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-014 part 6 done: position -> results/position.csv. No lost-in-the-middle; position matters only for Llama 70B (forgets the first instructions at k=13).
 - TASK-014 part 7 done: family -> results/family.csv. Bigger is better in both families; Llama gain grows with k, Gemma gain flat with smaller returns per step. All 7 parts done.
 - TASK-014 done. Plan and ROADMAP updated: real file names (results/*.csv), 2-number k* curve, GLMM moved to Future Considerations.
+- TASK-015 part 1 done: figures.py heatmap -> figures/1_heatmap.png. Colors checked for colorblind safety (validator: all pass).
+- TASK-015 done: 8 figures in stage2/figures/, each opened and checked. shape.csv now also holds each shape's 2 numbers.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.
