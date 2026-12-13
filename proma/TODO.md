@@ -23,8 +23,8 @@ Two-queue task system: BACKLOG (agent work) + INBOX (human decisions).
 | TASK-013 | Score and check | done | EPIC-02 | (none) |
 | TASK-014 | Analyze (analyze.py) | done | EPIC-03 | (none) |
 | TASK-015 | Charts (figures.py) | done | EPIC-03 | (none) |
-| TASK-016 | One command (run_pilot.py) | open | EPIC-03 | (none) |
-| TASK-017 | Report | blocked | EPIC-03 | TASK-016 |
+| TASK-016 | One command (run_pilot.py) | done | EPIC-03 | (none) |
+| TASK-017 | Report | open | EPIC-03 | (none) |
 
 ## Human Queue (IN-NNN)
 

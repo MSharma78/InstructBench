@@ -16,10 +16,11 @@
 - TASK-013 done: our prompts are fair (all 5 models within ±5 of Google's at k=1 to 3, biggest difference 2.4). EPIC-02 done.
 - TASK-014 done: analyze.py, 7 parts, 8 result files. GLMM moved to future work.
 - TASK-015 done: 8 figures (heatmap, size curves, capacity, shape, baseline, type groups, trade-offs, position).
+- TASK-016 done: run_pilot.py, one command for the whole pilot; test gave identical files.
 
 ## Metrics
 
 - **Epics:** 1 active, 0 planned, 2 complete
-- **Tasks:** 1 open, 0 in progress, 1 blocked, 15 done (17 total, one for each work chunk)
+- **Tasks:** 1 open, 0 in progress, 0 blocked, 16 done (17 total, one for each work chunk)
 - **Inbox:** 0 pending, 3 resolved
 - **Decisions:** 8 (ADR-001..008)

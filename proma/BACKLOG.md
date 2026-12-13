@@ -6,23 +6,23 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-016 — One command (run_pilot.py)
+### TASK-017 — Report
 - **status:** open
 - **epic:** EPIC-03
 - **blocked_by:** (none)
-- **summary:** Runs the whole chain from build to charts.
-- **outcome:** (filled on completion)
-
-### TASK-017 — Report
-- **status:** blocked
-- **epic:** EPIC-03
-- **blocked_by:** TASK-016
 - **summary:** Write up the results, with one section for each study aim, update `README.md` for Stage 2, and decide if we go on to mid. Include the Google IFEval bugs listed in docs/google-ifeval-bugs.md.
 - **outcome:** (filled on completion)
 
 ---
 
 ## Completed
+
+### TASK-016 — One command (run_pilot.py)
+- **status:** done
+- **epic:** EPIC-03
+- **blocked_by:** (none)
+- **summary:** Runs the whole chain from build to charts.
+- **outcome:** stage2/run_pilot.py runs build -> generate -> score -> check -> analyze -> figures, stops at the first failure. Safety: model calls only with --generate (and only unanswered prompts), prompt file rebuilt only with --rebuild. Test in free mode: steps 3-6 in about 50 s, every output file identical to the committed ones (git: no change).
 
 ### TASK-015 — Charts (figures.py)
 - **status:** done
