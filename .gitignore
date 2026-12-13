@@ -60,3 +60,7 @@ Thumbs.db
 
 # Stage 2 test output
 stage2/impossible.jsonl
+
+# private notes, only for me
+stage2/study.md
+docs/report-checklist.md
