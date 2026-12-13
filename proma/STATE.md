@@ -2,9 +2,9 @@
 
 - **state:** active
 - **current_epic:** EPIC-03 — Analysis, Figures & Scale-Up Decision
-- **current_task:** TASK-014 — Analyze (analyze.py)
+- **current_task:** TASK-015 — Charts (figures.py)
 - **task_started:** (none)
-- **last_completed:** TASK-013 — Score and check
+- **last_completed:** TASK-014 — Analyze (analyze.py)
 - **session_start:** 2026-06-28
 
 ## Open Flags
@@ -48,6 +48,8 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-014 part 4 done: baseline -> results/baseline.csv. Instructions interfere from k=5-8; at k=13 all models 6-17 points below their solo prediction.
 - TASK-014 part 5 done: type groups -> results/type_groups.csv, results/tradeoffs.csv. Length rules dropped first, keywords kept best, similar order across models (0.61).
 - TASK-014 part 6 done: position -> results/position.csv. No lost-in-the-middle; position matters only for Llama 70B (forgets the first instructions at k=13).
+- TASK-014 part 7 done: family -> results/family.csv. Bigger is better in both families; Llama gain grows with k, Gemma gain flat with smaller returns per step. All 7 parts done.
+- TASK-014 done. Plan and ROADMAP updated: real file names (results/*.csv), 2-number k* curve, GLMM moved to Future Considerations.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.

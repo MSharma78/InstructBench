@@ -544,6 +544,63 @@ def print_part6(table):
     print("* = the range does not include 0: a real position effect")
 
 
+# Part 7
+
+# family: inside one family, does the bigger model follow more instructions?
+# steps: gemma 4B -> 12B, 12B -> 27B, 4B -> 27B, and llama 8B -> 70B.
+# both models answered the same prompts, so we compare them prompt by prompt (paired), which is fairer:
+#   instructions: bigger - smaller for each instruction (+1, 0 or -1), averaged, range clustered by prompt
+#   prompts:      bigger - smaller for each prompt (fully passed or not), averaged
+# for each k, and for all k together. range does not include 0 -> a real gain (or loss).
+STEPS = [("gemma", "Gemma 3 4B", "Gemma 3 12B"), ("gemma", "Gemma 3 12B", "Gemma 3 27B"),
+         ("gemma", "Gemma 3 4B", "Gemma 3 27B"), ("llama", "Llama 3.1 8B", "Llama 3.3 70B")]
+
+
+def mean_range(values, groups):
+    # average of the differences, with a 95% range clustered by group (in points)
+    groups = np.unique([str(g) for g in groups], return_inverse=True)[1]
+    fit = sm.OLS(np.array(values, dtype=float), np.ones(len(values))).fit(cov_type="cluster", cov_kwds={"groups": groups})
+    b, se = fit.params[0], fit.bse[0]
+    return 100 * b, 100 * (b - 1.96 * se), 100 * (b + 1.96 * se)
+
+
+def part7_family(rows):
+    # each instruction by (model, prompt, place), so the 2 models line up
+    result = {(r["model"], r["key"], r["position"]): int(r["strict"]) for r in rows}
+    k_of = {r["key"]: r["k"] for r in rows}
+    table = []
+    for family, small, big in STEPS:
+        if not any(r["model"] == small for r in rows) or not any(r["model"] == big for r in rows):
+            continue
+        for k in K_LEVELS + ["all"]:
+            keys = sorted({key for key, kk in k_of.items() if k == "all" or kk == k})
+            # instructions: 1 difference per instruction
+            inst = [(result[(big, key, pos)] - result[(small, key, pos)], key)
+                    for key in keys for pos in range(1, k_of[key] + 1)]
+            i_mean, i_low, i_high = mean_range([d for d, _ in inst], [g for _, g in inst])
+            # prompts: 1 difference per prompt (fully passed = every instruction passed)
+            full = lambda model, key: int(all(result[(model, key, pos)] for pos in range(1, k_of[key] + 1)))
+            prom = [full(big, key) - full(small, key) for key in keys]
+            p_mean, p_low, p_high = mean_range(prom, keys)
+            table.append({
+                "family": family, "smaller": small, "bigger": big, "k": k,
+                "inst_gain": round(i_mean, 1), "inst_low": round(i_low, 1), "inst_high": round(i_high, 1),
+                "inst_real": "yes" if i_low > 0 or i_high < 0 else "no",
+                "prompt_gain": round(p_mean, 1), "prompt_low": round(p_low, 1), "prompt_high": round(p_high, 1),
+                "prompt_real": "yes" if p_low > 0 or p_high < 0 else "no",
+            })
+    return table
+
+
+def print_part7(table):
+    print(f"\n{'step':28} {'k':>4}   {'instructions gain (range)':28} {'prompts gain (range)':28}")
+    for t in table:
+        inst = f"{t['inst_gain']:+5.1f} ({t['inst_low']:+.1f} to {t['inst_high']:+.1f}) {'*' if t['inst_real'] == 'yes' else ''}"
+        prom = f"{t['prompt_gain']:+5.1f} ({t['prompt_low']:+.1f} to {t['prompt_high']:+.1f}) {'*' if t['prompt_real'] == 'yes' else ''}"
+        print(f"{t['smaller'] + ' -> ' + t['bigger'].split()[-1]:28} {str(t['k']):>4}   {inst:28} {prom:28}")
+    print("gain = bigger - smaller, in points. * = the range does not include 0: a real difference")
+
+
 # Helpers: save a csv and print a summary
 
 def save(name, table):
@@ -576,7 +633,7 @@ def print_part1(table):
 #   python analyze.py 3     -> only part 3 (part 2 takes about 30 seconds, so this saves time)
 if __name__ == "__main__":
     import sys
-    parts = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
+    parts = sys.argv[1:] or ["1", "2", "3", "4", "5", "6", "7"]
     rows = load_rows()
     if "1" in parts:
         table = part1_main_table(rows)
@@ -603,6 +660,10 @@ if __name__ == "__main__":
         table = part6_position(rows)
         save("position.csv", table)
         print_part6(table)
+    if "7" in parts:
+        table = part7_family(rows)
+        save("family.csv", table)
+        print_part7(table)
 
 
 # Result: part 1, main table, 5 open models (all answers, strict). saved in results/main_table.csv
@@ -753,3 +814,28 @@ if __name__ == "__main__":
 # - llama 70B is the exception: it forgets the first instructions in long lists. at k=13 it follows 74% at the
 #   start vs 88% in the middle. this stays after the type adjustment (+12 points from first to last).
 # - careful: 50 prompts per k, so the ranges are wide (about +-10 points); small effects would not show.
+
+
+# Result: part 7, family (strict, paired on the same prompts). saved in results/family.csv
+# gain = bigger - smaller, in points (95% range). * = real difference (the range does not include 0)
+# step                    k:  1        2        3        5        8        13       all
+# instructions followed
+# Gemma 3 4B -> 12B          +10.0*   +6.0*    +3.3     +2.0     +2.3     +4.6*    +3.8* (+2.3 to +5.2)
+# Gemma 3 12B -> 27B          +0.0    +2.0     +3.3*    -1.2     +4.0*    +1.5     +1.9* (+0.6 to +3.1)
+# Gemma 3 4B -> 27B          +10.0*   +8.0*    +6.7*    +0.8     +6.3*    +6.2*    +5.6* (+4.1 to +7.2)
+# Llama 3.1 8B -> 70B         +4.0    +6.0*    +8.7*    +9.6*   +11.5*   +16.3*   +12.3* (+10.0 to +14.6)
+# prompts fully passed
+# Gemma 3 4B -> 12B          +10.0*   +6.0     +6.0     +2.0     +2.0     +0.0     +4.3* (+0.8 to +7.8)
+# Gemma 3 12B -> 27B          +0.0    +4.0     +8.0*    -6.0     +6.0     +2.0     +2.3  (-1.1 to +5.7)
+# Gemma 3 4B -> 27B          +10.0*  +10.0*   +14.0*    -4.0     +8.0     +2.0     +6.7* (+2.7 to +10.6)
+# Llama 3.1 8B -> 70B         +4.0   +12.0*   +18.0*   +14.0    +14.0*    +2.0    +10.7* (+6.1 to +15.2)
+#
+# what it shows:
+# - bigger is better inside both families: every "all k" instructions gain is real (llama +12.3, gemma 4B->27B +5.6).
+# - llama: the gain grows with k. 8B -> 70B adds +4 points at k=1 but +16 at k=13.
+#   the bigger model's lead is largest exactly where the lists are longest.
+# - gemma: the gain does not grow with k. 4B -> 27B adds about +6 to +10 at most k (not at k=5, the k=5 bump).
+# - gemma shows smaller returns for each step: 4B -> 12B (3x size) +3.8, 12B -> 27B (2.25x) +1.9.
+# - prompts fully passed: the gain is biggest at k=2 to 3 (llama +18 at k=3) and gone at k=13,
+#   where every model fails almost all prompts. size alone does not rescue long lists.
+# - careful: llama has only 2 sizes, so "grows with size" is 1 step, not a trend.

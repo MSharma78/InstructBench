@@ -40,7 +40,7 @@
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**
-  - [ ] `analyze.py` outputs cells.csv (Wilson CI + clustered SE) and capacity.csv (k* per model w/ CI)
+  - [x] `analyze.py` outputs results/main_table.csv (Wilson CI + clustered SE), results/capacity.csv (k* per model w/ CI), and 6 more result files (shape, baseline, type_groups, tradeoffs, position, family)
   - [ ] `figures.py` produces phase-diagram heatmap, open-weight scaling curves, k*(N) law, frontier overlay, serial-position
   - [ ] Draft phase diagram shows degradation-in-k + visible size effect with CIs
   - [ ] Go/no-go decision recorded on scaling to Mid/Full

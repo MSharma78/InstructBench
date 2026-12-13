@@ -60,7 +60,7 @@ instruct_bench/
 ├── build_dataset.py     # NEW: produce datasets/ifeval_stack_<tier>.jsonl (k-grid)
 ├── generate.py          # CHANGED: grid loop, failure taxonomy, fixed max_tokens
 ├── score.py             # CHANGED: per-instruction pass lists, failure-aware
-├── analyze.py           # NEW: per-(model,k) aggregates, Wilson CIs, k*, GLMM
+├── analyze.py           # NEW: 7 parts (main table, k*, shape, baseline, type groups, position, family)
 ├── figures.py           # NEW: heatmap, scaling curves, capacity, serial-position
 └── run_pilot.py         # NEW: orchestrates build→generate→score→analyze→figures
 ```
@@ -74,7 +74,8 @@ generate.py → responses/<model>.jsonl  (+ meta: finish_reason, usage, failure_
         ↓
 score.py → scores/per_instruction.jsonl  (model, k, topic, instr_id, pos, strict_pass, loose_pass, gen_failure)
         ↓
-analyze.py → scores/cells.csv (model×k aggregates + Wilson CI + clustered SE), scores/capacity.csv (k*(N))
+analyze.py → results/*.csv: main_table (model×k, Wilson + clustered ranges), capacity (k*), shape, baseline,
+             type_groups, tradeoffs, position, family
         ↓
 figures.py → figures/*.{png,pdf}  (phase-diagram heatmap, scaling curves, k* law, serial-position)
 ```
@@ -121,8 +122,8 @@ failed **but tagged**, so analysis can report both "IF on valid responses" and
 
 1. **Wilson interval (error range).** We test only 50 prompts, so a score like 80% is not exact. This gives a range, for example "between 67% and 89%". Tool: `statsmodels.stats.proportion.proportion_confint(method='wilson')`.
 2. **Clustered SE (fair error range).** The instructions in one prompt are not independent. If a model fails a prompt, it often fails several instructions in it. This method corrects the ranges for that. Tool: `statsmodels` OLS with `cov_type='cluster'`, `groups=prompt_id` (Miller 2024, [paper](https://arxiv.org/abs/2411.00640)). Also report the normal range next to it.
-3. **GLMM (optional).** A bigger model of the results. It tells you what matters most: model size, k, instruction type, or topic. Formula: `pass ~ log(size) + k + (1|instruction_type) + (1|topic) + (1|prompt_id)`. Tool: `bambi`/`pymc`.
-4. **Scaling fit and k\*.** Draw a smooth S-shaped curve through the scores (`scipy.optimize.curve_fit`, formula `Acc(N) = L + (U−L)/(1+exp(−s·(logN−logN₀)))`). Then find **k\***, the k where a model drops below 50% of prompts fully passed (τ = 0.5). Give k\* an error range too (bootstrap).
+3. **GLMM: moved to future work.** A bigger model of the results that tells you what matters most: model size, k, instruction type, or topic. With 5 models and 50 prompts per k its results would be uncertain, and parts 1–7 of `analyze.py` already answer each question one at a time. See Future Considerations.
+4. **Scaling fit and k\*.** Draw a smooth S-shaped curve through the prompts fully passed: `chance = 1 / (1 + (k / k*)^slope)`. It has only 2 numbers, k\* and slope, so at k = k\* the chance is exactly 50% (τ = 0.5). A bigger curve with a floor and a ceiling (4 numbers) would just follow the noise with only 6 k levels. Fitted on all 300 prompts (`scipy.optimize.minimize`). Error range: bootstrap, 1,000 repeats. A simple straight-line k\* between the 2 k levels around 50% is saved too, as a check.
 5. **Main score: % of instructions followed.** This score changes smoothly. A strict "all instructions passed" score can drop suddenly and mislead you (Schaeffer et al., [paper](https://arxiv.org/abs/2304.15004)). Report "all passed" as the second score. Also check the ManyIFEval idea that all-pass ≈ (single pass rate)^k.
 6. **Position in the list.** Does a model forget the instructions in the middle of the list more than the ones at the start or end? (Liu et al., "lost in the middle".) Position = `(j−1)/(k−1)`, from 0 (first) to 1 (last).
 
@@ -197,7 +198,7 @@ Each box gets ticked when its file does its job.
 - [ ] `build_dataset.py` makes `datasets/ifeval_stack_pilot.jsonl`. It gives the same prompts every time and logs the biggest k it reached.
 - [ ] `generate.py` saves the error label (`failure_class`), stop reason (`finish_reason`), and token count (`usage`) for each answer. The token limit grows with k. It resumes after a crash.
 - [ ] `score.py` saves one row per instruction, with the error label and its position in the list. `langdetect` is seeded.
-- [ ] `analyze.py` saves `cells.csv` (scores with error ranges) and `capacity.csv` (k\* for each model).
+- [x] `analyze.py` saves 8 files in `results/`: `main_table.csv` (scores with error ranges), `capacity.csv` (k\* for each model), and `shape`, `baseline`, `type_groups`, `tradeoffs`, `position`, `family`.
 - [ ] `figures.py` draws the heatmap, size curves, capacity chart, and paid-model chart.
 - [ ] `run_pilot.py` runs the whole chain with one command.
 
@@ -236,7 +237,7 @@ What can go wrong, and how we stop it:
   taxonomy, token budget) and `score.py` (per-instruction, failure-aware); run the
   pilot grid. *Gate:* failure rates sane, k≤3 agrees with native IFEval.
 - **Phase 3 — Analysis + figures:** `analyze.py` (Wilson, clustered SE, k* fit,
-  optional GLMM) + `figures.py`; produce draft phase diagram. *Gate:* decide
+  and the study aims; GLMM moved to future work) + `figures.py`; produce draft phase diagram. *Gate:* decide
   Mid/Full scale-up.
 
 ### Work Chunks
@@ -267,6 +268,7 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 17. **Report.** Write up the results, with one section for each study aim, update `README.md` for Stage 2, and decide if we go on to mid.
 
 ## Future Considerations
+- GLMM: one model of all the results (`pass ~ log(size) + k + (1|instruction_type) + (1|topic) + (1|prompt_id)`, `bambi`/`pymc`), when there are more models and prompts.
 - Paid models (GPT-5.1, Claude Sonnet 5.5): test first on about 20 prompts each (empty answers, cut-offs, thinking tokens), then run them.
 - Scale to Mid/Full (more models, MoE total-vs-active analysis, 3× repeats, k→30).
 - Position-controlled ablation (shuffle vs fixed instruction order).

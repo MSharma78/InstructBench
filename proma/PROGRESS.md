@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | EPIC-01 | Foundations: Synthetic Composer & Dataset | done | 4/4 | 2026-06-28 |
 | EPIC-02 | Grid Generation & Scoring | done | 4/4 | 2026-06-28 |
-| EPIC-03 | Analysis, Figures & Scale-Up Decision | active | 0/4 | 2026-06-28 |
+| EPIC-03 | Analysis, Figures & Scale-Up Decision | active | 1/4 | 2026-06-28 |
 
 ## Recent Activity
 
@@ -14,10 +14,11 @@
 - BACKLOG rewritten as 17 tasks to match the plan's work chunks. All 3 inbox questions answered.
 - TASK-012 done: 5 open models x 841 answers, $0.64. Llama 3.2 3B removed (provider busy).
 - TASK-013 done: our prompts are fair (all 5 models within ±5 of Google's at k=1 to 3, biggest difference 2.4). EPIC-02 done.
+- TASK-014 done: analyze.py, 7 parts, 8 result files. GLMM moved to future work.
 
 ## Metrics
 
 - **Epics:** 1 active, 0 planned, 2 complete
-- **Tasks:** 1 open, 0 in progress, 3 blocked, 13 done (17 total, one for each work chunk)
+- **Tasks:** 1 open, 0 in progress, 2 blocked, 14 done (17 total, one for each work chunk)
 - **Inbox:** 0 pending, 3 resolved
 - **Decisions:** 8 (ADR-001..008)
