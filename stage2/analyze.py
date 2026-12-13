@@ -197,6 +197,80 @@ def print_part2(table):
               f"{str(t['k_star_simple']):>12} {t['slope']:6.2f}")
 
 
+# Part 3
+
+# shape of the drop: which of 3 shapes fits the scores over k best?
+#   linear:      the score drops by the same amount for each instruction added    (score = a - b*k)
+#   exponential: the score drops by the same share for each instruction added     (score = a * e^(-b*k))
+#   cliff:       the score stays high, then falls fast around 1 point, then flattens (the s-curve of part 2)
+# each shape has 2 numbers, so the fits are fair to compare. best = lowest AIC (a fit score, smaller = better).
+# AIC gap to the next best: 2 or more = the best shape is clearly better, less = not clear.
+# done for both scores: prompts fully passed, and instructions followed (strict).
+# knee: the step between 2 k levels where the score falls the most per added instruction (from the real scores).
+
+SHAPES = {
+    "linear": (lambda k, a, b: a - b * k, [1.0, 0.05]),
+    "exponential": (lambda k, a, b: a * np.exp(-b * k), [1.0, 0.2]),
+    "cliff": (lambda k, a, b: 1 / (1 + np.exp(b * (np.log(k) - a))), [math.log(4), 2.0]),
+}
+
+
+def fit_shape(shape, results):
+    # results = (k, 1 or 0) pairs. returns the AIC of the best fit of this shape.
+    formula, start = SHAPES[shape]
+    k = np.array([x[0] for x in results], dtype=float)
+    passed = np.array([x[1] for x in results], dtype=float)
+
+    def badness(params):
+        # the same "how badly does it fit" as part 2. scores outside 0-100% are cut to fit.
+        chance = np.clip(formula(k, *params), 1e-9, 1 - 1e-9)
+        return -np.sum(passed * np.log(chance) + (1 - passed) * np.log(1 - chance))
+
+    best = minimize(badness, x0=start, method="Nelder-Mead")
+    # AIC = 2 x (number of fitted numbers) + 2 x badness
+    return 2 * 2 + 2 * best.fun
+
+
+def knee(results):
+    # the biggest fall per added instruction between 2 neighbouring k levels, for example "2->3: -30 points per instruction"
+    rate = {k: 100 * np.mean([p for kk, p in results if kk == k]) for k in K_LEVELS}
+    steps = [((rate[before] - rate[after]) / (after - before), before, after) for before, after in zip(K_LEVELS, K_LEVELS[1:])]
+    fall, before, after = max(steps)
+    return f"{before}->{after}", round(fall, 1)
+
+
+def part3_shape(rows):
+    table = []
+    for model in MODELS:
+        if not any(r["model"] == model["name"] for r in rows):
+            continue
+        for score in ["prompts", "instructions"]:
+            if score == "prompts":
+                results = prompt_results(rows, model["name"], "strict")
+            else:
+                results = [(r["k"], int(r["strict"])) for r in rows if r["model"] == model["name"]]
+            aic = {shape: fit_shape(shape, results) for shape in SHAPES}
+            ranked = sorted(aic, key=aic.get)
+            gap = aic[ranked[1]] - aic[ranked[0]]
+            step, fall = knee(results)
+            table.append({
+                "model": model["name"], "size": model["size"], "family": model["family"], "score": score,
+                "aic_linear": round(aic["linear"], 1), "aic_exponential": round(aic["exponential"], 1),
+                "aic_cliff": round(aic["cliff"], 1),
+                "best": ranked[0], "second": ranked[1], "gap": round(gap, 1),
+                "clear": "yes" if gap >= 2 else "no",
+                "knee": step, "knee_fall_per_instruction": fall,
+            })
+    return table
+
+
+def print_part3(table):
+    print(f"\n{'Model':15} {'score':13} {'linear':>8} {'expon.':>8} {'cliff':>8}  {'best':12} {'gap':>5} clear  knee (fall per instr.)")
+    for t in table:
+        print(f"{t['model']:15} {t['score']:13} {t['aic_linear']:8.1f} {t['aic_exponential']:8.1f} {t['aic_cliff']:8.1f}  "
+              f"{t['best']:12} {t['gap']:5.1f} {t['clear']:5}  {t['knee']} ({t['knee_fall_per_instruction']})")
+
+
 # Helpers: save a csv and print a summary
 
 def save(name, table):
@@ -225,16 +299,24 @@ def print_part1(table):
 
 
 # runs the parts only when i start this file, not when another file imports it
+#   python analyze.py       -> all parts
+#   python analyze.py 3     -> only part 3 (part 2 takes about 30 seconds, so this saves time)
 if __name__ == "__main__":
+    import sys
+    parts = sys.argv[1:] or ["1", "2", "3"]
     rows = load_rows()
-    # part 1
-    table = part1_main_table(rows)
-    save("main_table.csv", table)
-    print_part1(table)
-    # part 2
-    table = part2_capacity(rows)
-    save("capacity.csv", table)
-    print_part2(table)
+    if "1" in parts:
+        table = part1_main_table(rows)
+        save("main_table.csv", table)
+        print_part1(table)
+    if "2" in parts:
+        table = part2_capacity(rows)
+        save("capacity.csv", table)
+        print_part2(table)
+    if "3" in parts:
+        table = part3_shape(rows)
+        save("shape.csv", table)
+        print_part3(table)
 
 
 # Result: part 1, main table, 5 open models (all answers, strict). saved in results/main_table.csv
@@ -284,3 +366,28 @@ if __name__ == "__main__":
 # - loose gives k* about 0.5 to 1 higher than strict.
 # - the simple k* is close to the fit (within about 1). gemma 12B differs most: its score is exactly 50% at k=5.
 # - the slope is about 2 for every model: the curves have the same shape, only k* moves.
+
+
+# Result: part 3, shape of the drop (strict). saved in results/shape.csv
+# AIC: smaller = better fit. gap = AIC of the second best - AIC of the best (2 or more = clear).
+# Model           score           linear   expon.    cliff  best           gap clear  knee (fall per instr.)
+# Llama 3.1 8B    prompts          258.4    262.3    263.8  linear         3.9 yes    2->3 (30.0)
+# Llama 3.1 8B    instructions    1826.5   1826.4   1827.1  exponential    0.1 no     2->3 (10.3)
+# Llama 3.3 70B   prompts          276.7    274.1    271.5  cliff          2.7 yes    2->3 (24.0)
+# Llama 3.3 70B   instructions    1318.3   1318.2   1318.4  exponential    0.0 no     2->3 (7.7)
+# Gemma 3 4B      prompts          307.4    301.3    305.4  exponential    4.0 yes    2->3 (26.0)
+# Gemma 3 4B      instructions    1617.8   1618.0   1621.0  linear         0.2 no     2->3 (6.0)
+# Gemma 3 12B     prompts          285.2    275.0    275.0  cliff          0.1 no     2->3 (26.0)
+# Gemma 3 12B     instructions    1439.4   1439.3   1439.1  cliff          0.2 no     2->3 (8.7)
+# Gemma 3 27B     prompts          286.0    276.9    274.7  cliff          2.2 yes    2->3 (22.0)
+# Gemma 3 27B     instructions    1339.1   1339.1   1339.4  exponential    0.0 no     2->3 (7.3)
+#
+# what it shows:
+# - prompts fully passed: the shape changes with size. small models drop steadily from the start
+#   (llama 8B linear, gemma 4B exponential). the bigger models stay high first and then fall (cliff:
+#   llama 70B, gemma 27B, and gemma 12B where cliff and exponential tie).
+# - instructions followed: the 3 shapes fit equally well (gap 0.2 or less). the drop is slow and steady,
+#   with no clear shape.
+# - the knee is the same for every model: k=2 -> 3. there the % of prompts fully passed falls 22 to 30 points
+#   for 1 added instruction, the biggest fall per instruction anywhere in the curve.
+# - careful: 6 k levels and 50 prompts per k. the "clear" gaps are only 2 to 4, so the shape result is a hint, not proof.

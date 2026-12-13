@@ -1,0 +1,11 @@
+model,size,family,score,aic_linear,aic_exponential,aic_cliff,best,second,gap,clear,knee,knee_fall_per_instruction
+Llama 3.1 8B,8,llama,prompts,258.4,262.3,263.8,linear,exponential,3.9,yes,2->3,30.0
+Llama 3.1 8B,8,llama,instructions,1826.5,1826.4,1827.1,exponential,linear,0.1,no,2->3,10.3
+Llama 3.3 70B,70,llama,prompts,276.7,274.1,271.5,cliff,exponential,2.7,yes,2->3,24.0
+Llama 3.3 70B,70,llama,instructions,1318.3,1318.2,1318.4,exponential,linear,0.0,no,2->3,7.7
+Gemma 3 4B,4,gemma,prompts,307.4,301.3,305.4,exponential,cliff,4.0,yes,2->3,26.0
+Gemma 3 4B,4,gemma,instructions,1617.8,1618.0,1621.0,linear,exponential,0.2,no,2->3,6.0
+Gemma 3 12B,12,gemma,prompts,285.2,275.0,275.0,cliff,exponential,0.1,no,2->3,26.0
+Gemma 3 12B,12,gemma,instructions,1439.4,1439.3,1439.1,cliff,exponential,0.2,no,2->3,8.7
+Gemma 3 27B,27,gemma,prompts,286.0,276.9,274.7,cliff,exponential,2.2,yes,2->3,22.0
+Gemma 3 27B,27,gemma,instructions,1339.1,1339.1,1339.4,exponential,linear,0.0,no,2->3,7.3
