@@ -55,6 +55,8 @@ def clustered(values, groups):
     if len(set(values)) == 1:
         return 100 * mean, 100 * mean
     # the % as a regression with only an intercept, so we can use statsmodels' clustered error
+    # groups as numbers 0, 1, 2 ... (statsmodels needs numbers, and a prompt can be named like "8-12")
+    groups = np.unique([str(g) for g in groups], return_inverse=True)[1]
     fit = sm.OLS(values, [1] * len(values)).fit(cov_type="cluster", cov_kwds={"groups": groups})
     se = fit.bse[0]
     # mean +- 1.96 errors, kept inside 0 to 100
@@ -461,6 +463,87 @@ def print_part5(trade_table):
     print(f"* = fewer than {FEW} instructions at k=8+13. same order across models (spearman, {len(used)} groups): {rho}")
 
 
+# Part 6
+
+# position: are instructions at the start, middle or end of the list missed more often? ("lost in the middle")
+# only k = 5, 8, 13: with 1 to 3 instructions there is no real middle.
+# position in the list from 0 (first) to 1 (last) = (place - 1) / (k - 1), for example 3rd of 5 -> 0.5
+#   start = the first third (0 to under 0.34), middle = 0.34 to 0.66, end = the last third (over 0.66)
+# a. pass rate (strict) at start, middle and end, with the clustered range (instructions in 1 prompt are not independent)
+# b. slope: points gained or lost from the first to the last place (a straight line through all instructions).
+#    its range does not include 0 -> a real position effect.
+# c. the same slope after removing the type effect: compose.py skips types that clash with ones already picked,
+#    so types that clash a lot land early more often. "type-adjusted" compares each instruction with the average
+#    of its own type for that model, so only the position is left.
+POSITION_K = [5, 8, 13]
+
+
+def place(r):
+    # 0 = first, 1 = last
+    return (r["position"] - 1) / (r["k"] - 1)
+
+
+def part_of_list(x):
+    if x < 0.34:
+        return "start"
+    if x <= 0.66:
+        return "middle"
+    return "end"
+
+
+def slope(values, places, groups):
+    # straight line: pass = a + b x place. b = the change from first to last place. clustered by prompt.
+    X = sm.add_constant(np.array(places))
+    groups = np.unique([str(g) for g in groups], return_inverse=True)[1]
+    fit = sm.OLS(np.array(values, dtype=float), X).fit(cov_type="cluster", cov_kwds={"groups": groups})
+    b, se = fit.params[1], fit.bse[1]
+    return 100 * b, 100 * (b - 1.96 * se), 100 * (b + 1.96 * se)
+
+
+def part6_position(rows):
+    table = []
+    for model in MODELS:
+        mine = [r for r in rows if r["model"] == model["name"] and r["k"] in POSITION_K]
+        if not mine:
+            continue
+        # the average of each type for this model (for the type-adjusted slope)
+        by_type = defaultdict(list)
+        for r in mine:
+            by_type[r["instruction"]].append(int(r["strict"]))
+        type_mean = {name: np.mean(v) for name, v in by_type.items()}
+
+        for k in POSITION_K + ["all"]:
+            cell = mine if k == "all" else [r for r in mine if r["k"] == k]
+            line = {"model": model["name"], "size": model["size"], "family": model["family"], "k": k}
+            # a. start, middle, end
+            for part in ["start", "middle", "end"]:
+                picked = [r for r in cell if part_of_list(place(r)) == part]
+                values = [int(r["strict"]) for r in picked]
+                low, high = clustered(values, [f"{r['k']}-{r['key']}" for r in picked])
+                line[part] = round(100 * np.mean(values), 1)
+                line[f"{part}_low"], line[f"{part}_high"] = round(low, 1), round(high, 1)
+                line[f"{part}_instructions"] = len(values)
+            # b. raw slope, c. type-adjusted slope
+            places = [place(r) for r in cell]
+            groups = [f"{r['k']}-{r['key']}" for r in cell]
+            raw = slope([int(r["strict"]) for r in cell], places, groups)
+            adjusted = slope([int(r["strict"]) - type_mean[r["instruction"]] for r in cell], places, groups)
+            for name, (b, low, high) in [("slope", raw), ("slope_type_adjusted", adjusted)]:
+                line[name], line[f"{name}_low"], line[f"{name}_high"] = round(b, 1), round(low, 1), round(high, 1)
+                line[f"{name}_real"] = "yes" if low > 0 or high < 0 else "no"
+            table.append(line)
+    return table
+
+
+def print_part6(table):
+    print(f"\n{'Model':15} {'k':>4} {'start':>6} {'middle':>7} {'end':>6}   {'slope first->last (range)':28} {'type-adjusted (range)':26}")
+    for t in table:
+        raw = f"{t['slope']:+6.1f} ({t['slope_low']:+.1f} to {t['slope_high']:+.1f}) {'*' if t['slope_real'] == 'yes' else ''}"
+        adj = f"{t['slope_type_adjusted']:+6.1f} ({t['slope_type_adjusted_low']:+.1f} to {t['slope_type_adjusted_high']:+.1f}) {'*' if t['slope_type_adjusted_real'] == 'yes' else ''}"
+        print(f"{t['model']:15} {str(t['k']):>4} {t['start']:6.1f} {t['middle']:7.1f} {t['end']:6.1f}   {raw:28} {adj:26}")
+    print("* = the range does not include 0: a real position effect")
+
+
 # Helpers: save a csv and print a summary
 
 def save(name, table):
@@ -493,7 +576,7 @@ def print_part1(table):
 #   python analyze.py 3     -> only part 3 (part 2 takes about 30 seconds, so this saves time)
 if __name__ == "__main__":
     import sys
-    parts = sys.argv[1:] or ["1", "2", "3", "4", "5"]
+    parts = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
     rows = load_rows()
     if "1" in parts:
         table = part1_main_table(rows)
@@ -516,6 +599,10 @@ if __name__ == "__main__":
         save("type_groups.csv", groups_table)
         save("tradeoffs.csv", trade_table)
         print_part5(trade_table)
+    if "6" in parts:
+        table = part6_position(rows)
+        save("position.csv", table)
+        print_part6(table)
 
 
 # Result: part 1, main table, 5 open models (all answers, strict). saved in results/main_table.csv
@@ -642,3 +729,27 @@ if __name__ == "__main__":
 # - llama 8B is the odd one: it drops content rules (placeholders, postscript) by 27 points; the others do not.
 # - language is too rare in long lists to judge (it clashes with many types; only 4 at k=8+13).
 #   side note: gemma follows "answer in language X" alone only 39-56% of the time (llama 100%).
+
+
+# Result: part 6, position in the list (strict, k = 5, 8, 13). saved in results/position.csv
+# % followed at the start / middle / end of the list. slope = points from the first to the last place (95% range).
+# * = the range does not include 0 (a real position effect)
+# Model              k  start  middle    end   slope first->last (range)    type-adjusted (range)
+# Llama 3.1 8B     all   71.2    71.7   69.8     -0.9 (-8.9 to +7.2)          +2.2 (-4.5 to +8.9)
+# Llama 3.3 70B     13   74.0    88.0   86.4    +17.7 (+8.6 to +26.7) *      +12.2 (+3.8 to +20.6) *
+# Llama 3.3 70B    all   80.0    89.0   85.8     +6.3 (+0.1 to +12.4) *       +6.2 (+0.8 to +11.6) *
+# Gemma 3 4B         5   91.0    88.0   83.0    -12.8 (-24.1 to -1.5) *       -6.4 (-15.5 to +2.7)
+# Gemma 3 4B       all   77.4    84.0   76.8     -2.9 (-9.8 to +4.0)          -1.9 (-7.5 to +3.6)
+# Gemma 3 12B        5   93.0    90.0   85.0    -12.0 (-23.3 to -0.7) *       -4.2 (-13.0 to +4.5)
+# Gemma 3 12B      all   82.0    85.0   80.4     -3.6 (-10.2 to +3.1)         -0.3 (-5.6 to +4.9)
+# Gemma 3 27B      all   84.2    86.7   81.8     -4.6 (-10.9 to +1.8)         -0.9 (-5.7 to +3.8)
+# (every line, k = 5, 8, 13 and all, is in results/position.csv)
+#
+# what it shows:
+# - no "lost in the middle": the middle of the list is never the worst part. it is often the best.
+# - for 4 of 5 models, position does not matter once the type is taken into account (every type-adjusted range includes 0).
+# - gemma 4B and 12B miss more at the end at k=5 (about -12 points), but this goes away after the type adjustment:
+#   it comes from which types land at the end, not from the position.
+# - llama 70B is the exception: it forgets the first instructions in long lists. at k=13 it follows 74% at the
+#   start vs 88% in the middle. this stays after the type adjustment (+12 points from first to last).
+# - careful: 50 prompts per k, so the ranges are wide (about +-10 points); small effects would not show.
