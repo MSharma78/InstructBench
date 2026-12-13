@@ -1,0 +1,31 @@
+model,size,family,k,inst_predicted,inst_real,inst_real_low,inst_real_high,inst_verdict,prompt_predicted,prompt_real,prompt_real_low,prompt_real_high,prompt_verdict
+Llama 3.1 8B,8,llama,1,81.1,86.0,76.3,95.7,no clear difference,81.1,86.0,73.8,93.0,no clear difference
+Llama 3.1 8B,8,llama,2,86.8,89.0,83.2,94.8,no clear difference,75.3,78.0,64.8,87.2,no clear difference
+Llama 3.1 8B,8,llama,3,83.4,78.7,72.3,85.1,no clear difference,57.2,48.0,34.8,61.5,no clear difference
+Llama 3.1 8B,8,llama,5,85.4,78.0,72.2,83.8,interfere,45.2,34.0,22.4,47.8,no clear difference
+Llama 3.1 8B,8,llama,8,82.9,74.5,71.2,77.8,interfere,20.8,6.0,2.1,16.2,interfere
+Llama 3.1 8B,8,llama,13,82.7,65.7,63.1,68.2,interfere,6.8,0.0,0.0,7.1,no clear difference
+Llama 3.3 70B,70,llama,1,90.5,90.0,81.6,98.4,no clear difference,90.5,90.0,78.6,95.7,no clear difference
+Llama 3.3 70B,70,llama,2,94.7,95.0,90.8,99.2,no clear difference,89.6,90.0,78.6,95.7,no clear difference
+Llama 3.3 70B,70,llama,3,91.9,87.3,82.1,92.6,no clear difference,77.3,66.0,52.2,77.6,no clear difference
+Llama 3.3 70B,70,llama,5,94.0,87.6,83.9,91.3,interfere,71.8,48.0,34.8,61.5,interfere
+Llama 3.3 70B,70,llama,8,92.3,86.0,83.3,88.7,interfere,49.5,20.0,11.2,33.0,interfere
+Llama 3.3 70B,70,llama,13,91.7,82.0,79.2,84.8,interfere,27.8,2.0,0.4,10.5,interfere
+Gemma 3 4B,4,gemma,1,78.6,82.0,71.2,92.8,no clear difference,78.6,82.0,69.2,90.2,no clear difference
+Gemma 3 4B,4,gemma,2,84.4,86.0,78.1,93.9,no clear difference,71.8,78.0,64.8,87.2,no clear difference
+Gemma 3 4B,4,gemma,3,82.7,80.0,73.3,86.7,no clear difference,55.0,52.0,38.5,65.2,no clear difference
+Gemma 3 4B,4,gemma,5,84.1,87.2,83.4,91.0,no clear difference,40.5,48.0,34.8,61.5,no clear difference
+Gemma 3 4B,4,gemma,8,83.3,79.8,76.1,83.4,no clear difference,20.6,14.0,7.0,26.2,no clear difference
+Gemma 3 4B,4,gemma,13,83.6,74.8,71.9,77.6,interfere,7.7,2.0,0.4,10.5,no clear difference
+Gemma 3 12B,12,gemma,1,84.7,92.0,84.4,99.6,no clear difference,84.7,92.0,81.2,96.8,no clear difference
+Gemma 3 12B,12,gemma,2,88.6,92.0,86.9,97.1,no clear difference,78.7,84.0,71.5,91.7,no clear difference
+Gemma 3 12B,12,gemma,3,86.8,83.3,77.4,89.3,no clear difference,65.1,58.0,44.2,70.6,no clear difference
+Gemma 3 12B,12,gemma,5,87.1,89.2,86.0,92.4,no clear difference,48.7,50.0,36.6,63.4,no clear difference
+Gemma 3 12B,12,gemma,8,87.6,82.0,78.0,86.0,interfere,32.3,16.0,8.3,28.5,interfere
+Gemma 3 12B,12,gemma,13,87.1,79.4,77.1,81.7,interfere,13.2,2.0,0.4,10.5,interfere
+Gemma 3 27B,27,gemma,1,83.6,92.0,84.4,99.6,help,83.6,92.0,81.2,96.8,no clear difference
+Gemma 3 27B,27,gemma,2,89.2,94.0,89.5,98.5,help,79.7,88.0,76.2,94.4,no clear difference
+Gemma 3 27B,27,gemma,3,86.1,86.7,81.1,92.3,no clear difference,63.7,66.0,52.2,77.6,no clear difference
+Gemma 3 27B,27,gemma,5,88.1,88.0,84.8,91.2,no clear difference,52.1,44.0,31.2,57.7,no clear difference
+Gemma 3 27B,27,gemma,8,87.5,86.0,83.0,89.0,no clear difference,32.4,22.0,12.8,35.2,no clear difference
+Gemma 3 27B,27,gemma,13,87.3,80.9,78.3,83.5,interfere,13.6,4.0,1.1,13.5,interfere

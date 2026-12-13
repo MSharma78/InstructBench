@@ -271,6 +271,100 @@ def print_part3(table):
               f"{t['best']:12} {t['gap']:5.1f} {t['clear']:5}  {t['knee']} ({t['knee_fall_per_instruction']})")
 
 
+# Part 4
+
+# independence baseline: if instructions did not affect each other, what would the score be?
+# 1. solo rate: how often each model follows each instruction type when it is the only one (k=1).
+#    uses all 355 prompts with k=1: our 50 and google's 305, so every type has at least 7.
+# 2. predicted score at k, from the solo rates of the instructions in each prompt:
+#      instructions followed = the average solo rate of the instructions
+#      prompts fully passed  = solo rate x solo rate x ... (all instructions of the prompt), then the average
+#    (for example solo rates 0.9 and 0.8 -> both pass 0.9 x 0.8 = 0.72 of the time)
+# 3. compare with the real score and its 95% range:
+#      real below the range of the prediction -> "interfere" (instructions get in each other's way)
+#      real above                             -> "help"
+#      inside                                 -> "no clear difference"
+# the predicted instructions-followed score also shows if a k level holds easier or harder types.
+
+
+def load_solo_rows():
+    # all score rows with k=1, from both sources (ours and google's)
+    rows = []
+    with open(Path(SCORES_DIR) / "per_instruction.jsonl", encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            if r["k"] == 1:
+                rows.append(r)
+    return rows
+
+
+def solo_rates(solo_rows, model):
+    # {instruction type: share followed when alone}, for example {"keywords:existence": 0.92, ...}
+    by_type = defaultdict(list)
+    for r in solo_rows:
+        if r["model"] == model:
+            by_type[r["instruction"]].append(int(r["strict"]))
+    return {name: sum(v) / len(v) for name, v in by_type.items()}
+
+
+def part4_baseline(rows, solo_rows):
+    table = []
+    for model in MODELS:
+        if not any(r["model"] == model["name"] for r in rows):
+            continue
+        solo = solo_rates(solo_rows, model["name"])
+        for k in K_LEVELS:
+            cell = [r for r in rows if r["model"] == model["name"] and r["k"] == k]
+            prompts = defaultdict(list)
+            for r in cell:
+                prompts[r["key"]].append(r)
+
+            # instructions followed: predicted vs real
+            inst_pred = 100 * np.mean([solo[r["instruction"]] for r in cell])
+            values = [int(r["strict"]) for r in cell]
+            inst_real = 100 * np.mean(values)
+            inst_low, inst_high = clustered(values, [r["key"] for r in cell])
+
+            # prompts fully passed: predicted (product of solo rates) vs real
+            prompt_pred = 100 * np.mean([np.prod([solo[r["instruction"]] for r in p]) for p in prompts.values()])
+            full = sum(all(r["strict"] for r in p) for p in prompts.values())
+            prompt_real = 100 * full / len(prompts)
+            prompt_low, prompt_high = wilson(full, len(prompts))
+
+            table.append({
+                "model": model["name"], "size": model["size"], "family": model["family"], "k": k,
+                "inst_predicted": round(inst_pred, 1), "inst_real": round(inst_real, 1),
+                "inst_real_low": round(inst_low, 1), "inst_real_high": round(inst_high, 1),
+                "inst_verdict": verdict(inst_pred, inst_low, inst_high),
+                "prompt_predicted": round(prompt_pred, 1), "prompt_real": round(prompt_real, 1),
+                "prompt_real_low": round(prompt_low, 1), "prompt_real_high": round(prompt_high, 1),
+                "prompt_verdict": verdict(prompt_pred, prompt_low, prompt_high),
+            })
+    return table
+
+
+def verdict(predicted, low, high):
+    # where the prediction sits against the 95% range of the real score
+    if predicted > high:
+        return "interfere"
+    if predicted < low:
+        return "help"
+    return "no clear difference"
+
+
+def print_part4(table):
+    for model in MODELS:
+        lines = [t for t in table if t["model"] == model["name"]]
+        if not lines:
+            continue
+        print(f"\n{model['name']}")
+        print(f"  {'k':>3}  {'instructions: predicted / real':36}  prompts fully passed: predicted / real")
+        for t in lines:
+            inst = f"{t['inst_predicted']:5.1f} / {t['inst_real']:5.1f}  {t['inst_verdict']}"
+            prompt = f"{t['prompt_predicted']:5.1f} / {t['prompt_real']:5.1f}  {t['prompt_verdict']}"
+            print(f"  {t['k']:>3}  {inst:36}  {prompt}")
+
+
 # Helpers: save a csv and print a summary
 
 def save(name, table):
@@ -303,7 +397,7 @@ def print_part1(table):
 #   python analyze.py 3     -> only part 3 (part 2 takes about 30 seconds, so this saves time)
 if __name__ == "__main__":
     import sys
-    parts = sys.argv[1:] or ["1", "2", "3"]
+    parts = sys.argv[1:] or ["1", "2", "3", "4"]
     rows = load_rows()
     if "1" in parts:
         table = part1_main_table(rows)
@@ -317,6 +411,10 @@ if __name__ == "__main__":
         table = part3_shape(rows)
         save("shape.csv", table)
         print_part3(table)
+    if "4" in parts:
+        table = part4_baseline(rows, load_solo_rows())
+        save("baseline.csv", table)
+        print_part4(table)
 
 
 # Result: part 1, main table, 5 open models (all answers, strict). saved in results/main_table.csv
@@ -391,3 +489,28 @@ if __name__ == "__main__":
 # - the knee is the same for every model: k=2 -> 3. there the % of prompts fully passed falls 22 to 30 points
 #   for 1 added instruction, the biggest fall per instruction anywhere in the curve.
 # - careful: 6 k levels and 50 prompts per k. the "clear" gaps are only 2 to 4, so the shape result is a hint, not proof.
+
+
+# Result: part 4, independence baseline (strict). saved in results/baseline.csv
+# predicted = from the solo rates (k=1, 355 prompts) / real = the real score. verdict uses the 95% range of the real score.
+#          instructions followed: predicted / real            prompts fully passed: predicted / real
+#  k | Llama 8B     | Llama 70B    | Gemma 4B     | Gemma 12B    | Gemma 27B    || Llama 8B   | Llama 70B  | Gemma 4B   | Gemma 12B  | Gemma 27B
+#  1 | 81.1 / 86.0  | 90.5 / 90.0  | 78.6 / 82.0  | 84.7 / 92.0  | 83.6 / 92.0 h|| 81.1 / 86  | 90.5 / 90  | 78.6 / 82  | 84.7 / 92  | 83.6 / 92
+#  2 | 86.8 / 89.0  | 94.7 / 95.0  | 84.4 / 86.0  | 88.6 / 92.0  | 89.2 / 94.0 h|| 75.3 / 78  | 89.6 / 90  | 71.8 / 78  | 78.7 / 84  | 79.7 / 88
+#  3 | 83.4 / 78.7  | 91.9 / 87.3  | 82.7 / 80.0  | 86.8 / 83.3  | 86.1 / 86.7  || 57.2 / 48  | 77.3 / 66  | 55.0 / 52  | 65.1 / 58  | 63.7 / 66
+#  5 | 85.4 / 78.0 i| 94.0 / 87.6 i| 84.1 / 87.2  | 87.1 / 89.2  | 88.1 / 88.0  || 45.2 / 34  | 71.8 / 48 i| 40.5 / 48  | 48.7 / 50  | 52.1 / 44
+#  8 | 82.9 / 74.5 i| 92.3 / 86.0 i| 83.3 / 79.8  | 87.6 / 82.0 i| 87.5 / 86.0  || 20.8 /  6 i| 49.5 / 20 i| 20.6 / 14  | 32.3 / 16 i| 32.4 / 22
+# 13 | 82.7 / 65.7 i| 91.7 / 82.0 i| 83.6 / 74.8 i| 87.1 / 79.4 i| 87.3 / 80.9 i||  6.8 /  0  | 27.8 /  2 i|  7.7 /  2  | 13.2 /  2 i| 13.6 /  4 i
+# i = interfere (real below the range), h = help (real above), no mark = no clear difference
+#
+# what it shows:
+# - instructions get in each other's way, and more so as k grows. at k=1 to 3 the real scores match the prediction.
+#   from k=5 or 8 they fall below it. at k=13 every model follows 7 to 17 points fewer instructions than its solo rates predict.
+# - so the drop is not only "more chances to fail": each instruction also gets harder when many others are in the list.
+# - llama 70B interferes the most for prompts fully passed: predicted 28% at k=13, real 2%.
+#   its solo rates are the highest, but they do not carry over to long lists.
+# - the predicted instructions-followed score is flat over k (the type mix is about the same at every k).
+#   it is 1-2 points higher at k=5 than at k=3 for every model: the k=5 prompts hold slightly easier types,
+#   which explains part of the k=5 bump seen in part 1.
+# - gemma 27B "help" at k=1 and 2 is not real help: the solo rates mix in google's k=1 prompts, which this model
+#   found harder than ours (check.py: 88.1% google vs 90.0% ours). so the prediction is a bit low at small k.

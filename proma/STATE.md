@@ -45,6 +45,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-014 part 1 done: analyze.py main table -> results/main_table.csv. Prompts fully passed below 50% between k=3 and k=5 for every model, 0-4% at k=13. Result saved at the end of analyze.py and in BACKLOG.
 - TASK-014 part 2 done: capacity k* -> results/capacity.csv. Strict k* 3.0 to 4.2; bigger is better in both families; Llama 70B = Gemma 27B = 4.2.
 - TASK-014 part 3 done: shape -> results/shape.csv. Small models drop steadily, bigger models fall like a cliff. Knee at k=2 -> 3 for all. analyze.py can now run 1 part: python analyze.py 3.
+- TASK-014 part 4 done: baseline -> results/baseline.csv. Instructions interfere from k=5-8; at k=13 all models 7-17 points below their solo prediction.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.
