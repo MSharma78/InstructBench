@@ -42,6 +42,8 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - Llama 3.2 3B tested again: still busy (429). Removed from the study (config, plan, ADR-006). TASK-011 and TASK-012 done.
 - Study aims added to the plan (Statistics 7–12, Figures 6–9) and to TASK-014, 015, 017. Error types and interventions moved to Future Considerations. TASK-013 unchanged.
 - TASK-013 done: score.py gave 12,170 rows, 0 missing. Fairness check (check.py, k=1 to 3): all 5 models within ±5 of Google's prompts, biggest difference 2.4. Result saved at the end of check.py. Google bug 4 added (no-word answer passes the language checks). EPIC-02 done.
+- TASK-014 part 1 done: analyze.py main table -> results/main_table.csv. Prompts fully passed below 50% between k=3 and k=5 for every model, 0-4% at k=13. Result saved at the end of analyze.py and in BACKLOG.
+- TASK-014 part 2 done: capacity k* -> results/capacity.csv. Strict k* 3.0 to 4.2; bigger is better in both families; Llama 70B = Gemma 27B = 4.2.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.

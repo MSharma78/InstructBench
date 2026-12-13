@@ -1,0 +1,286 @@
+# Task 014
+# 7 Parts = 1. Main table: for each model and k, % of instructions followed and % of prompts fully passed, with error ranges.
+# 2. Capacity k*: the k where a model drops below 50% of prompts fully passed.
+# 3. Shape of the drop: is it linear, exponential or a cliff? where is the knee?
+# 4. Baseline: multiply the single pass rates to predict the score at k, then compare with the real score.
+# 5. Type groups and trade-offs: which kinds of instructions fail first, and which survive to k=13.
+# 6. Position: are instructions at the start, middle or end of the list missed more (k=5 and up)?
+# 7. Family: does the score go up with size inside gemma (4B, 12B, 27B) and llama (8B, 70B)?
+
+# reads scores/per_instruction.jsonl (made by score.py). no model calls, free.
+# each part saves 1 csv in results/, and its result is written at the end of this file.
+# uses only our 300 prompts (source = pilot): google's prompts have only k = 1 to 3 (they were for check.py).
+
+import csv
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import statsmodels.api as sm
+from scipy.optimize import minimize
+from statsmodels.stats.proportion import proportion_confint
+
+from config import K_LEVELS, MODELS, RESULTS_DIR, SCORES_DIR
+
+
+# Helpers: load the rows
+
+def load_rows():
+    # all score rows of our 300 prompts
+    rows = []
+    with open(Path(SCORES_DIR) / "per_instruction.jsonl", encoding="utf-8") as f:
+        for line in f:
+            r = json.loads(line)
+            if r["source"] == "pilot":
+                rows.append(r)
+    return rows
+
+
+# Helpers: error ranges
+
+def wilson(passed, total):
+    # 95% range for a %, for example 40 of 50 passed -> 80%, range 67% to 89%
+    low, high = proportion_confint(passed, total, alpha=0.05, method="wilson")
+    return 100 * low, 100 * high
+
+
+def clustered(values, groups):
+    # 95% range for a % of instructions, fair for instructions in the same prompt
+    # (if a model fails a prompt, it often fails several instructions in it, so they are not independent)
+    # values = 1 (pass) or 0 (fail), one per instruction. groups = the prompt each instruction is in.
+    mean = sum(values) / len(values)
+    # all values the same (all pass or all fail): no spread, the range is just the value
+    if len(set(values)) == 1:
+        return 100 * mean, 100 * mean
+    # the % as a regression with only an intercept, so we can use statsmodels' clustered error
+    fit = sm.OLS(values, [1] * len(values)).fit(cov_type="cluster", cov_kwds={"groups": groups})
+    se = fit.bse[0]
+    # mean +- 1.96 errors, kept inside 0 to 100
+    return 100 * max(0, mean - 1.96 * se), 100 * min(1, mean + 1.96 * se)
+
+
+# Part 1
+
+def part1_main_table(rows):
+    # 1 line per model, k and answer set:
+    #   answers = "all": every answer (a cut-off answer counts as a fail)
+    #   answers = "ok_only": cut-off answers left out (to see the effect of the 4096 token limit)
+    table = []
+    for model in MODELS:
+        for k in K_LEVELS:
+            cell = [r for r in rows if r["model"] == model["name"] and r["k"] == k]
+            # skip models with no answers (switched off)
+            if not cell:
+                continue
+            for answers in ["all", "ok_only"]:
+                picked = cell if answers == "all" else [r for r in cell if r["label"] == "ok"]
+                table.append(cell_line(model, k, answers, picked, cell))
+    return table
+
+
+def cell_line(model, k, answers, picked, cell):
+    # all the numbers for 1 model, 1 k, 1 answer set
+    line = {"model": model["name"], "size": model["size"], "family": model["family"], "k": k, "answers": answers}
+
+    # prompts: group the instruction rows by prompt
+    prompts = defaultdict(list)
+    for r in picked:
+        prompts[r["key"]].append(r)
+    line["prompts"] = len(prompts)
+    # how many prompts of this cell were cut off (the same in both answer sets, as a note)
+    line["cut_off"] = len({r["key"] for r in cell if r["label"] == "cut_off"})
+    line["instructions"] = len(picked)
+
+    for check in ["strict", "loose"]:
+        # instruction level: % of instructions followed
+        values = [int(r[check]) for r in picked]
+        groups = [r["key"] for r in picked]
+        passed = sum(values)
+        line[f"inst_{check}"] = 100 * passed / len(values)
+        line[f"inst_{check}_wilson_low"], line[f"inst_{check}_wilson_high"] = wilson(passed, len(values))
+        line[f"inst_{check}_cluster_low"], line[f"inst_{check}_cluster_high"] = clustered(values, groups)
+
+        # prompt level: % of prompts with every instruction followed
+        full = sum(all(r[check] for r in p) for p in prompts.values())
+        line[f"prompt_{check}"] = 100 * full / len(prompts)
+        line[f"prompt_{check}_wilson_low"], line[f"prompt_{check}_wilson_high"] = wilson(full, len(prompts))
+
+    # round all % to 1 decimal
+    return {key: round(v, 1) if isinstance(v, float) else v for key, v in line.items()}
+
+
+# Part 2
+
+# k* = the number of instructions where a model drops below 50% of prompts fully passed (tau = 0.5).
+# 2 ways, so they can check each other:
+#   fit: an s-curve through all 300 prompts, k* = where the curve crosses 50%
+#   simple: a straight line between the 2 k levels around 50% (on a log k scale)
+# error range for the fit: bootstrap (pick the 50 prompts of each k again at random, 1000 times, fit again).
+
+TAU = 0.5
+BOOTSTRAP = 1000
+
+
+def prompt_results(rows, model, check):
+    # 1 pair per prompt: (k, 1 if every instruction passed else 0)
+    prompts = defaultdict(list)
+    for r in rows:
+        if r["model"] == model:
+            prompts[r["key"]].append(r)
+    return [(p[0]["k"], int(all(r[check] for r in p))) for p in prompts.values()]
+
+
+def fit_curve(results):
+    # s-curve: chance of full pass = 1 / (1 + (k / k*) ^ slope)
+    # at k = k* the chance is exactly 50%, so the fit gives k* directly.
+    # (2 numbers only, k* and slope: with 6 k levels a bigger curve would just follow the noise)
+    k = np.array([x[0] for x in results], dtype=float)
+    passed = np.array([x[1] for x in results], dtype=float)
+
+    def badness(params):
+        # how badly the curve fits the 0/1 results (negative log likelihood, smaller = better)
+        log_k_star, slope = params
+        chance = 1 / (1 + np.exp(slope * (np.log(k) - log_k_star)))
+        chance = np.clip(chance, 1e-9, 1 - 1e-9)
+        return -np.sum(passed * np.log(chance) + (1 - passed) * np.log(1 - chance))
+
+    # start at k* = 4, slope = 2, then move until the fit is best
+    best = minimize(badness, x0=[math.log(4), 2], method="Nelder-Mead")
+    return math.exp(best.x[0]), best.x[1]
+
+
+def simple_k_star(results):
+    # the first k below 50%, and a straight line (in log k) from the k before it
+    rate = {k: np.mean([p for kk, p in results if kk == k]) for k in K_LEVELS}
+    for before, after in zip(K_LEVELS, K_LEVELS[1:]):
+        if rate[before] >= TAU > rate[after]:
+            share = (rate[before] - TAU) / (rate[before] - rate[after])
+            return math.exp(math.log(before) + share * (math.log(after) - math.log(before)))
+    # below 50% already at k=1 -> None as "< 1". never below 50% -> None as "> 13"
+    return None
+
+
+def part2_capacity(rows):
+    rng = np.random.default_rng(0)
+    table = []
+    for model in MODELS:
+        if not any(r["model"] == model["name"] for r in rows):
+            continue
+        for check in ["strict", "loose"]:
+            results = prompt_results(rows, model["name"], check)
+            k_star, slope = fit_curve(results)
+
+            # bootstrap: same number of prompts for each k, picked again with repeats
+            by_k = {k: [x for x in results if x[0] == k] for k in K_LEVELS}
+            boot = []
+            for _ in range(BOOTSTRAP):
+                again = [by_k[k][i] for k in K_LEVELS for i in rng.integers(0, len(by_k[k]), len(by_k[k]))]
+                boot.append(fit_curve(again)[0])
+            low, high = np.percentile(boot, [2.5, 97.5])
+
+            simple = simple_k_star(results)
+            table.append({
+                "model": model["name"], "size": model["size"], "family": model["family"], "check": check,
+                "k_star": round(k_star, 2), "k_star_low": round(low, 2), "k_star_high": round(high, 2),
+                "slope": round(slope, 2),
+                "k_star_simple": round(simple, 2) if simple else "",
+            })
+    return table
+
+
+def print_part2(table):
+    print(f"\n{'Model':15} {'check':7} {'k* (fit)':>8} {'95% range':>13} {'k* (simple)':>12} {'slope':>6}")
+    for t in table:
+        print(f"{t['model']:15} {t['check']:7} {t['k_star']:8.2f} {t['k_star_low']:6.2f}-{t['k_star_high']:<6.2f} "
+              f"{str(t['k_star_simple']):>12} {t['slope']:6.2f}")
+
+
+# Helpers: save a csv and print a summary
+
+def save(name, table):
+    # 1 csv in results/, 1 line per row of the table
+    Path(RESULTS_DIR).mkdir(exist_ok=True)
+    file = Path(RESULTS_DIR) / name
+    with open(file, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(table[0]))
+        writer.writeheader()
+        writer.writerows(table)
+    print(f"Saved {len(table)} lines to {file}")
+
+
+def print_part1(table):
+    # short view: all answers, strict, with the clustered range for instructions and wilson for prompts
+    for model in MODELS:
+        lines = [t for t in table if t["model"] == model["name"] and t["answers"] == "all"]
+        if not lines:
+            continue
+        print(f"\n{model['name']}")
+        print(f"  {'k':>3}  {'instructions followed':>24}  {'prompts fully passed':>24}  cut off")
+        for t in lines:
+            inst = f"{t['inst_strict']:5.1f} ({t['inst_strict_cluster_low']:.0f}-{t['inst_strict_cluster_high']:.0f})"
+            prompt = f"{t['prompt_strict']:5.1f} ({t['prompt_strict_wilson_low']:.0f}-{t['prompt_strict_wilson_high']:.0f})"
+            print(f"  {t['k']:>3}  {inst:>24}  {prompt:>24}  {t['cut_off']:>7}")
+
+
+# runs the parts only when i start this file, not when another file imports it
+if __name__ == "__main__":
+    rows = load_rows()
+    # part 1
+    table = part1_main_table(rows)
+    save("main_table.csv", table)
+    print_part1(table)
+    # part 2
+    table = part2_capacity(rows)
+    save("capacity.csv", table)
+    print_part2(table)
+
+
+# Result: part 1, main table, 5 open models (all answers, strict). saved in results/main_table.csv
+# % instructions followed (clustered 95% range) | % prompts fully passed (wilson 95% range)
+#   k  | Llama 3.1 8B           | Llama 3.3 70B          | Gemma 3 4B             | Gemma 3 12B            | Gemma 3 27B
+#   1  | 86.0 (76-96) | 86 (74-93) | 90.0 (82-98) | 90 (79-96) | 82.0 (71-93) | 82 (69-90) | 92.0 (84-100) | 92 (81-97) | 92.0 (84-100) | 92 (81-97)
+#   2  | 89.0 (83-95) | 78 (65-87) | 95.0 (91-99) | 90 (79-96) | 86.0 (78-94) | 78 (65-87) | 92.0 (87-97)  | 84 (72-92) | 94.0 (90-98)  | 88 (76-94)
+#   3  | 78.7 (72-85) | 48 (35-62) | 87.3 (82-93) | 66 (52-78) | 80.0 (73-87) | 52 (38-65) | 83.3 (77-89)  | 58 (44-71) | 86.7 (81-92)  | 66 (52-78)
+#   5  | 78.0 (72-84) | 34 (22-48) | 87.6 (84-91) | 48 (35-62) | 87.2 (83-91) | 48 (35-62) | 89.2 (86-92)  | 50 (37-63) | 88.0 (85-91)  | 44 (31-58)
+#   8  | 74.5 (71-78) |  6 (2-16)  | 86.0 (83-89) | 20 (11-33) | 79.8 (76-83) | 14 (7-26)  | 82.0 (78-86)  | 16 (8-28)  | 86.0 (83-89)  | 22 (13-35)
+#  13  | 65.7 (63-68) |  0 (0-7)   | 82.0 (79-85) |  2 (0-10)  | 74.8 (72-78) |  2 (0-10)  | 79.4 (77-82)  |  2 (0-10)  | 80.9 (78-84)  |  4 (1-14)
+#
+# prompts fully passed, loose (k = 1, 2, 3, 5, 8, 13):
+#   Llama 3.1 8B 86 82 58 44 12 0 | Llama 3.3 70B 96 92 76 58 28 10 | Gemma 3 4B 84 78 54 60 20 2
+#   Gemma 3 12B 94 84 68 62 28 4  | Gemma 3 27B 94 90 68 60 38 6
+# cut-off answers in our 300 prompts: Llama 8B 4, Llama 70B 7, Gemma 4B 1, Gemma 12B 1, Gemma 27B 0.
+#   leaving them out changes the % of prompts fully passed by at most 1.3 points.
+#
+# what it shows:
+# - prompts fully passed drop fast: about 82-92% at k=1, 0-4% at k=13. every model falls below 50% between k=3 and k=5.
+# - instructions followed drop slowly: 82-92% at k=1, 66-82% at k=13. the 2 scores tell very different stories.
+# - bigger is better at high k, in both families: k=13 instructions, llama 66 -> 82, gemma 75 -> 79 -> 81.
+# - instructions followed at k=5 is higher than at k=3 for 4 of 5 models. maybe the k=5 prompts hold easier types. check in part 5.
+# - loose is higher than strict, most at high k (for example llama 70B k=13: 2% strict, 10% loose).
+# - with 50 prompts per k, the ranges are wide (about +-10 points at k=1).
+
+
+# Result: part 2, capacity k* (tau = 0.5). saved in results/capacity.csv
+# Model           check   k* (fit)     95% range  k* (simple)  slope
+# Llama 3.1 8B    strict      3.01   2.63-3.43           2.92   2.25
+# Llama 3.1 8B    loose       3.52   3.05-4.05           4.02   2.10
+# Llama 3.3 70B   strict      4.22   3.68-4.84           4.72   2.21
+# Llama 3.3 70B   loose       5.32   4.68-6.10           5.67   2.24
+# Gemma 3 4B      strict      3.38   2.83-3.96           3.87   1.77
+# Gemma 3 4B      loose       3.82   3.25-4.40           5.62   1.67
+# Gemma 3 12B     strict      3.92   3.42-4.45            5.0   2.17
+# Gemma 3 12B     loose       4.81   4.19-5.60            5.9   2.02
+# Gemma 3 27B     strict      4.22   3.68-4.79           4.35   2.17
+# Gemma 3 27B     loose       5.27   4.56-6.10           6.19   1.96
+#
+# what it shows:
+# - every model can follow only about 3 to 4 instructions before it fully passes fewer than half the prompts.
+# - bigger is better in both families. llama 8B -> 70B: 3.0 -> 4.2 (the ranges do not overlap, a clear gain).
+#   gemma 4B -> 12B -> 27B: 3.4 -> 3.9 -> 4.2 (goes up each step, but the ranges overlap).
+# - llama 70B and gemma 27B have the same k* (4.22): 2.6x the size gave no extra capacity here.
+# - the gain is small: about 9x more size (8B -> 70B) adds about 1 instruction.
+# - loose gives k* about 0.5 to 1 higher than strict.
+# - the simple k* is close to the fit (within about 1). gemma 12B differs most: its score is exactly 50% at k=5.
+# - the slope is about 2 for every model: the curves have the same shape, only k* moves.

@@ -7,11 +7,13 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 ## Active
 
 ### TASK-014 — Analyze (analyze.py)
-- **status:** open
+- **status:** in progress
 - **epic:** EPIC-03
 - **blocked_by:** (none)
 - **summary:** Error ranges, both scores (with and without empty answers), k* for each model (or "k* > 13"), and the position-in-the-list check. Plus the study aims (plan, Statistics items 7–12): independence baseline, shape of the drop and knee, 9 type groups and position at k≥5, family comparison, trade-off ranking, instruction vs prompt level.
-- **outcome:** (filled on completion)
+- **outcome:** (in progress, 1 part at a time; full results at the end of stage2/analyze.py)
+  - Part 1 done, main table (results/main_table.csv): prompts fully passed drop from 82-92% at k=1 to 0-4% at k=13; every model falls below 50% between k=3 and k=5. Instructions followed drop slowly, from 82-92% to 66-82%. Bigger models hold better at high k in both families (k=13: Llama 66 -> 82, Gemma 75 -> 79 -> 81). Instructions followed at k=5 is higher than at k=3 for 4 models (check in part 5). Cut-off answers change prompt scores by at most 1.3 points. Loose > strict, most at high k.
+  - Part 2 done, capacity k* (results/capacity.csv, tau 0.5, s-curve fit + 1000 bootstraps): strict k* Llama 8B 3.0 (2.6-3.4), Llama 70B 4.2 (3.7-4.8), Gemma 4B 3.4 (2.8-4.0), Gemma 12B 3.9 (3.4-4.5), Gemma 27B 4.2 (3.7-4.8). Every model handles only about 3-4 instructions. Bigger is better in both families (Llama ranges do not overlap). About 9x size adds about 1 instruction. Llama 70B = Gemma 27B. Loose k* 0.5-1 higher. Slope about 2 for all models.
 
 ### TASK-015 — Charts (figures.py)
 - **status:** blocked

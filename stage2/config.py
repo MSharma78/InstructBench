@@ -12,6 +12,8 @@ DATASETS_DIR = "datasets"
 RESPONSES_DIR = "responses"
 SCORES_DIR = "scores"
 FIGURES_DIR = "figures"
+# the findings of analyze.py (task 014), one csv per part
+RESULTS_DIR = "results"
 
 # Part 2 - the model list
 # Models for the pilot. size = billions of parameters (None=not public)

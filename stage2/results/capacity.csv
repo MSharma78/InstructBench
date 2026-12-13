@@ -1,0 +1,11 @@
+model,size,family,check,k_star,k_star_low,k_star_high,slope,k_star_simple
+Llama 3.1 8B,8,llama,strict,3.01,2.63,3.43,2.25,2.92
+Llama 3.1 8B,8,llama,loose,3.52,3.05,4.05,2.1,4.02
+Llama 3.3 70B,70,llama,strict,4.22,3.68,4.84,2.21,4.72
+Llama 3.3 70B,70,llama,loose,5.32,4.68,6.1,2.24,5.67
+Gemma 3 4B,4,gemma,strict,3.38,2.83,3.96,1.77,3.87
+Gemma 3 4B,4,gemma,loose,3.82,3.25,4.4,1.67,5.62
+Gemma 3 12B,12,gemma,strict,3.92,3.42,4.45,2.17,5.0
+Gemma 3 12B,12,gemma,loose,4.81,4.19,5.6,2.02,5.9
+Gemma 3 27B,27,gemma,strict,4.22,3.68,4.79,2.17,4.35
+Gemma 3 27B,27,gemma,loose,5.27,4.56,6.1,1.96,6.19
