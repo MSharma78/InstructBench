@@ -417,7 +417,7 @@ I tested 1,300 prompts: 1,000 extra test prompts plus my 300 (`stage2/test_promp
 | 2 | Letter limit vs fixed text | "Letter e less than 3 times", but the required end phrase already has 3 e's. |
 | 3 | Capital-word limit vs section markers | "Less than 2 all-capital words", but "SECTION" must appear 4 times. |
 | 4 | Forbidden word inside fixed text | "Do not use 'help'", but the required end phrase contains "help". |
-| 5 | Less than 1 sentence | Every answer has at least 1 sentence (Google bug 3). |
+| 5 | Less than 1 sentence | Every answer with text has at least 1 sentence, so only an empty answer can pass (Google bug 3). |
 
 ### 8.3 Fix
 
@@ -847,7 +847,7 @@ All line numbers refer to `instruction_following_eval/instructions.py`. Details:
 
 - **Where:** `LetterFrequencyChecker.build_description`, line 1343. Found in Stage 1.
 - **What happens:** the checker accepts only the letters a–z. Prompts 1122 (`#`) and 1129 (`!`) ask for other characters. For those, the code picks a random letter and counts that letter instead.
-- **Effect:** these 2 checks never test `#` or `!`, and the score can change by 1 prompt between runs.
+- **Effect:** these 2 checks never test `#` or `!`, and the score can change between runs (I saw a change of 1 prompt).
 - **My fix:** `random.seed(0)` before each check. In Stage 2, the letter instruction uses only a–z.
 - **Known?** Google issue [#3427](https://github.com/google-research/google-research/issues/3427) covers prompt 1122. I added prompt 1129 in a comment.
 
@@ -862,13 +862,14 @@ All line numbers refer to `instruction_following_eval/instructions.py`. Details:
 
 - **Where:** `NumberOfSentences.build_description`, line 190. Found in Stage 2 (prompt test).
 - **What happens:** the number is drawn from 1 upward, and the relation "less than" or "at least" is drawn at random.
-- **Effect:** every answer has at least 1 sentence, so no answer can pass.
+- **Effect:** every answer with text has at least 1 sentence, so only an empty answer can pass. An empty answer does not do the task.
 - **My fix:** `ok()` throws away such prompts.
 
-### Bug 4: an answer with no words passes the language checks
+### Bug 4: an answer with no words passes the language check
 
-- **Where:** `ResponseLanguageChecker` (line 159), `CapitalLettersEnglishChecker` (line 1417), `LowercaseLettersEnglishChecker` (line 1449). Found in Stage 2 (scoring).
-- **What happens:** these checks use `langdetect` to find the answer's language. When the answer has no letters, `langdetect` fails, and the code counts the instruction as followed.
+- **Where:** `ResponseLanguageChecker.check_following` (line 159). Found in Stage 2 (scoring).
+- **What happens:** this check uses `langdetect` to find the answer's language. When the answer has no letters, `langdetect` fails, and the code counts the instruction as followed. An empty answer, an answer of only punctuation, and an answer of only numbers all pass any language rule.
+- **Not affected:** the all-capitals and all-lowercase checks have the same fallback, but they test the letters first, so they fail such answers correctly. I tested all 3.
 - **Example:** Google's prompt 2225 asks for an answer in Korean. Llama 3.3 70B answered only `, . , . , , . , . , .`, and it passed.
 - **Effect:** an empty or broken answer can pass a language rule, which raises the score by mistake.
 - **My fix:** none yet. It affects 1 answer in the pilot.

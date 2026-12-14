@@ -7,7 +7,7 @@ All line numbers are in `instruction_following_eval/instructions.py` (Google's o
 - **Where:** `LetterFrequencyChecker.build_description`, line 1343
 - **Found in:** Stage 1 (IFEval replication)
 - **What happens:** The checker accepts only the letters a–z. Prompts 1122 (`#`) and 1129 (`!`) ask for other characters. For those, the checker picks a random letter (`random.choice(list(string.ascii_letters))`) and counts that letter instead.
-- **Effect:** These 2 checks never test `#` or `!`, and the score can change by 1 prompt between runs.
+- **Effect:** These 2 checks never test `#` or `!`, and the score can change between runs (I saw a change of 1 prompt).
 - **My fix:** `random.seed(0)` before each check, so every run gives the same score. In Stage 2, the letter instruction uses only a–z.
 - **Known?** Google issue [#3427](https://github.com/google-research/google-research/issues/3427) covers prompt 1122. I added prompt 1129 in a comment.
 
@@ -24,14 +24,16 @@ All line numbers are in `instruction_following_eval/instructions.py` (Google's o
 - **Where:** `NumberOfSentences.build_description`, line 190
 - **Found in:** Stage 2, TASK-007 (prompt test)
 - **What happens:** When no setting is given, the code picks the number with `random.randint(1, _MAX_NUM_SENTENCES)` and the relation "less than" or "at least" at random. So it can ask for "less than 1 sentence".
-- **Effect:** Every answer has at least 1 sentence, so no answer can pass this instruction.
+- **Effect:** Every answer with text has at least 1 sentence, so only an empty answer can pass this instruction. An empty answer does not do the task.
 - **My fix:** `ok()` in `stage2/compose.py` throws away any prompt with "less than 1 sentence".
 
-## 4. An answer with no words passes the language checks
+## 4. An answer with no words passes the language check
 
-- **Where:** `ResponseLanguageChecker.check_following` (line 159), `CapitalLettersEnglishChecker.check_following` (line 1417), `LowercaseLettersEnglishChecker.check_following` (line 1449)
+- **Where:** `ResponseLanguageChecker.check_following`, line 159
 - **Found in:** Stage 2, TASK-013 (scoring)
-- **What happens:** These checks use `langdetect` to find the answer's language. When the answer has no letters, `langdetect` fails, and the code counts the instruction as followed (`return True`). Example: IFEval prompt 2225 asks for an answer in Korean. Llama 3.3 70B answered only `, . , . , , . , . , .` and it passed.
+- **What happens:** This check uses `langdetect` to find the answer's language. When the answer has no letters, `langdetect` fails, and the code counts the instruction as followed (`return True`). Example: IFEval prompt 2225 asks for an answer in Korean. Llama 3.3 70B answered only `, . , . , , . , . , .` and it passed.
+- **Test:** with `language: ko`, an empty answer, `, . , . , .` and `123 456` all pass.
+- **Not affected:** `CapitalLettersEnglishChecker` (line 1417) and `LowercaseLettersEnglishChecker` (line 1449) have the same fallback, but they test `isupper()` / `islower()` first. So an answer with no letters fails them correctly.
 - **Effect:** An empty or broken answer can pass a language instruction. The score goes up by mistake.
 - **My fix:** none yet. It affects 1 answer in the pilot.
 
