@@ -36,7 +36,7 @@
 ---
 
 ### EPIC-03 — Analysis, Figures & Scale-Up Decision
-- **status:** active
+- **status:** done
 - **created:** 2026-06-28
 - **closed:** (empty)
 - **exit_criteria:**

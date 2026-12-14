@@ -6,16 +6,18 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-018 — README for Stage 2
-- **status:** open
-- **epic:** EPIC-03
-- **blocked_by:** (none)
-- **summary:** Update `README.md` so it covers Stage 2: what the study is, the main findings, how to run it, and a link to docs/report.md. Split out of TASK-017.
-- **outcome:** (filled on completion)
+(none)
 
 ---
 
 ## Completed
+
+### TASK-018 — README for Stage 2
+- **status:** done
+- **epic:** EPIC-03
+- **blocked_by:** (none)
+- **summary:** Update `README.md` so it covers Stage 2: what the study is, the main findings, how to run it, and a link to docs/report.md. Split out of TASK-017.
+- **outcome:** README.md rewritten for the whole project: Stage 2 first (models, main findings, heatmap, run_pilot.py commands, file list), then Stage 1, the 4 Google bugs (link), shared setup, references. Link to docs/report.md.
 
 ### TASK-017 — Report
 - **status:** done

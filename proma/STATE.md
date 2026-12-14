@@ -2,9 +2,9 @@
 
 - **state:** active
 - **current_epic:** EPIC-03 — Analysis, Figures & Scale-Up Decision
-- **current_task:** TASK-018 — README for Stage 2
+- **current_task:** (none) — all pilot tasks done
 - **task_started:** (none)
-- **last_completed:** TASK-017 — Report
+- **last_completed:** TASK-018 — README for Stage 2
 - **session_start:** 2026-06-28
 
 ## Open Flags
@@ -54,6 +54,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-015 done: 8 figures in stage2/figures/, each opened and checked. shape.csv now also holds each shape's 2 numbers.
 - TASK-016 done: run_pilot.py. Free-mode test gave files identical to the committed ones.
 - TASK-017 done: docs/report.md. All numbers checked against the result files. EPIC-03 exit criteria 3/3. README update split out as TASK-018.
+- TASK-018 done: README.md covers both stages. EPIC-03 done. All 18 pilot tasks done.
 
 ## Boot Log
 - 2026-06-28: ProMa initialized for "IFEval-Stack" — instruction-density × model-size scaling study of LLM instruction-following.

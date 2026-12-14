@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | EPIC-01 | Foundations: Synthetic Composer & Dataset | done | 4/4 | 2026-06-28 |
 | EPIC-02 | Grid Generation & Scoring | done | 4/4 | 2026-06-28 |
-| EPIC-03 | Analysis, Figures & Scale-Up Decision | active | 3/3 | 2026-06-28 |
+| EPIC-03 | Analysis, Figures & Scale-Up Decision | done | 3/3 | 2026-06-28 |
 
 ## Recent Activity
 
@@ -18,10 +18,11 @@
 - TASK-015 done: 8 figures (heatmap, size curves, capacity, shape, baseline, type groups, trade-offs, position).
 - TASK-016 done: run_pilot.py, one command for the whole pilot; test gave identical files.
 - TASK-017 done: docs/report.md, the full pilot report. README update split out as TASK-018.
+- TASK-018 done: README.md covers both stages. EPIC-03 done. All pilot tasks done.
 
 ## Metrics
 
-- **Epics:** 1 active, 0 planned, 2 complete
-- **Tasks:** 1 open, 0 in progress, 0 blocked, 17 done (18 total: one for each work chunk, plus TASK-018)
+- **Epics:** 0 active, 0 planned, 3 complete
+- **Tasks:** 0 open, 0 in progress, 0 blocked, 18 done (18 total: one for each work chunk, plus TASK-018)
 - **Inbox:** 0 pending, 3 resolved
 - **Decisions:** 8 (ADR-001..008)
