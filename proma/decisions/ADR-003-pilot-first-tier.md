@@ -12,4 +12,4 @@ Run the **Pilot** first (10 models × k∈{1,2,3,5,8,13} × 50 prompts × 1 inst
 De-risks the method cheaply. The pilot exercises every component end-to-end.
 
 ## Consequences
-A go/no-go gate (TASK-014) precedes any larger spend. Statistical power at pilot scale is limited (single instantiation, n per cell modest) — sufficient for signal, not final claims.
+Statistical power at pilot scale is limited (single instantiation, n per cell modest) — sufficient for signal, not final claims.

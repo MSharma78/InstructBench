@@ -265,7 +265,7 @@ This is the list we follow for the pilot. All new code goes in `stage2/`.
 14. **Analyze** (`analyze.py`). Error ranges, both scores (with and without empty answers), k\* for each model (or "k\* > 13"), the position-in-the-list check, and my study aims (Statistics items 7–12).
 15. **Charts** (`figures.py`). Draw the figures (the paid-model figure comes later, with the paid models).
 16. **One command** (`run_pilot.py`). Runs the whole chain from build to charts.
-17. **Report.** Write up the results, with one section for each study aim, update `README.md` for Stage 2, and decide if we go on to mid.
+17. **Report.** Write up the results, with one section for each study aim, and update `README.md` for Stage 2.
 
 ## Future Considerations
 - GLMM: one model of all the results (`pass ~ log(size) + k + (1|instruction_type) + (1|topic) + (1|prompt_id)`, `bambi`/`pymc`), when there are more models and prompts.

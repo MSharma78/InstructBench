@@ -6,16 +6,23 @@ One task for each work chunk in the plan (docs/plans/ifeval-stack-scaling-study-
 
 ## Active
 
-### TASK-017 — Report
+### TASK-018 — README for Stage 2
 - **status:** open
 - **epic:** EPIC-03
 - **blocked_by:** (none)
-- **summary:** Write up the results, with one section for each study aim, update `README.md` for Stage 2, and decide if we go on to mid. Include the Google IFEval bugs listed in docs/google-ifeval-bugs.md.
+- **summary:** Update `README.md` so it covers Stage 2: what the study is, the main findings, how to run it, and a link to docs/report.md. Split out of TASK-017.
 - **outcome:** (filled on completion)
 
 ---
 
 ## Completed
+
+### TASK-017 — Report
+- **status:** done
+- **epic:** EPIC-03
+- **blocked_by:** (none)
+- **summary:** Write up the results, with one section for each study aim, and update `README.md` for Stage 2. Include the Google IFEval bugs listed in docs/google-ifeval-bugs.md.
+- **outcome:** docs/report.md: full report from the Stage 1 replication to all Stage 2 findings, 22 sections + appendix, 8 figures inside, all 4 Google bugs. Every number checked against the result files. README update split out as TASK-018.
 
 ### TASK-016 — One command (run_pilot.py)
 - **status:** done
