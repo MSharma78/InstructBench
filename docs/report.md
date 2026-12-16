@@ -857,6 +857,7 @@ All line numbers refer to `instruction_following_eval/instructions.py`. Details:
 - **What happens:** the paragraph number is drawn with `random.randint(1, num_paragraphs + 1)`, which includes the upper end. Example: "There should be 4 paragraphs … Paragraph 5 must start with word medium."
 - **Effect:** no answer can pass.
 - **My fix:** `ok()` throws away such prompts.
+- **Known?** I reported it in Google issue [#3542](https://github.com/google-research/google-research/issues/3542), with bug 3.
 
 ### Bug 3: the sentence instruction can ask for "less than 1 sentence"
 
@@ -864,6 +865,7 @@ All line numbers refer to `instruction_following_eval/instructions.py`. Details:
 - **What happens:** the number is drawn from 1 upward, and the relation "less than" or "at least" is drawn at random.
 - **Effect:** every answer with text has at least 1 sentence, so only an empty answer can pass. An empty answer does not do the task.
 - **My fix:** `ok()` throws away such prompts.
+- **Known?** I reported it in Google issue [#3542](https://github.com/google-research/google-research/issues/3542), with bug 2.
 
 ### Bug 4: an answer with no words passes the language check
 
@@ -873,6 +875,7 @@ All line numbers refer to `instruction_following_eval/instructions.py`. Details:
 - **Example:** Google's prompt 2225 asks for an answer in Korean. Llama 3.3 70B answered only `, . , . , , . , . , .`, and it passed.
 - **Effect:** an empty or broken answer can pass a language rule, which raises the score by mistake.
 - **My fix:** none yet. It affects 1 answer in the pilot.
+- **Known?** I reported it in Google issue [#3543](https://github.com/google-research/google-research/issues/3543).
 
 ### Note
 
