@@ -324,7 +324,7 @@ I tracked the work in a `proma/` folder: a backlog of tasks, a roadmap of 3 stag
 
 ### 7.1 The instruction list
 
-IFEval has 25 instruction types. I split them into 2 groups (`stage2/registry.py`):
+IFEval has 25 instruction types. I split them into 2 groups (`bench/registry.py`):
 
 - **4 types only used alone (k = 1):** `constrained_response`, `json_format`, `two_responses`, `repeat_prompt`. Each one controls the whole answer, so it cannot be combined with other rules. For example, a JSON answer cannot also have 4 paragraphs.
 - **21 types that can be stacked.**
@@ -347,7 +347,7 @@ The full list with one example each is in Appendix C.
 
 ### 7.2 Instructions that cannot go together
 
-Some instructions contradict each other. For example, "all lowercase" and "all capital letters" cannot both hold. Google's code ships a list of such clashes (`INSTRUCTION_CONFLICTS`). I reused it (ADR-005) and added 2 pairs it misses (`stage2/conflict.py`):
+Some instructions contradict each other. For example, "all lowercase" and "all capital letters" cannot both hold. Google's code ships a list of such clashes (`INSTRUCTION_CONFLICTS`). I reused it (ADR-005) and added 2 pairs it misses (`bench/conflict.py`):
 
 - **End phrase + postscript:** the answer must end with an exact phrase, but a P.S. must come at the end.
 - **All lowercase + numbered sections:** the section marker "SECTION 1" needs capital letters.
@@ -356,7 +356,7 @@ The same type also cannot appear twice in one prompt.
 
 ### 7.3 Topics
 
-Each prompt starts with a writing task, the topic. I wrote 60 topics (`stage2/topics.py`). Rules:
+Each prompt starts with a writing task, the topic. I wrote 60 topics (`bench/topics.py`). Rules:
 
 - Open writing tasks, such as stories, letters, essays and explanations.
 - No format inside the topic (no "list", "3 paragraphs" or "short"), so the only rules are the instructions I add.
@@ -366,7 +366,7 @@ The full list is in Appendix D.
 
 ### 7.4 How one prompt is built
 
-`stage2/compose.py` builds each prompt in 4 steps:
+`bench/compose.py` builds each prompt in 4 steps:
 
 1. Pick a random topic.
 2. Pick k random instruction types that do not clash with each other.
@@ -385,7 +385,7 @@ Some setting combinations make a prompt impossible. The `ok()` check rejects the
 
 ### 7.6 The dataset
 
-`stage2/build_dataset.py` builds `stage2/datasets/pilot.jsonl`:
+`bench/build_dataset.py` builds `bench/datasets/pilot.jsonl`:
 
 - 300 prompts: 50 for each k in 1, 2, 3, 5, 8, 13.
 - Seed 0: every build gives exactly the same file.
@@ -405,11 +405,11 @@ Some setting combinations make a prompt impossible. The `ok()` check rejects the
 
 ### 8.1 The idea
 
-A model must never fail because a prompt cannot be passed. To test this, I wrote code that builds a **perfect answer** for every prompt (`stage2/perfect.py`). It writes exactly the paragraphs, sections, bullets, words, letters, case and endings that the instructions ask for. If even this answer fails a check, the prompt is impossible.
+A model must never fail because a prompt cannot be passed. To test this, I wrote code that builds a **perfect answer** for every prompt (`bench/perfect.py`). It writes exactly the paragraphs, sections, bullets, words, letters, case and endings that the instructions ask for. If even this answer fails a check, the prompt is impossible.
 
 ### 8.2 Result
 
-I tested 1,300 prompts: 1,000 extra test prompts plus my 300 (`stage2/test_prompts.py`). **89 were impossible, 19 of them in my 300.** They fell into 5 kinds:
+I tested 1,300 prompts: 1,000 extra test prompts plus my 300 (`bench/test_prompts.py`). **89 were impossible, 19 of them in my 300.** They fell into 5 kinds:
 
 | # | Kind | Example |
 |---|---|---|
@@ -442,7 +442,7 @@ This test also found Google bugs 2 and 3 (section 16).
 
 ### 9.2 Answer labels
 
-Every answer gets 1 label (ADR-007, `stage2/generate.py`):
+Every answer gets 1 label (ADR-007, `bench/generate.py`):
 
 | Label | Meaning |
 |---|---|
@@ -482,7 +482,7 @@ Models from different companies differ in training data, methods and tokenizers,
 
 ### 10.3 Price check
 
-Before the run, `stage2/check_models.py` read OpenRouter's public model list. All planned models were available, and all open models accepted the temperature and token-limit settings. The estimated cost for the open models was $0.59 to $1.68. The table is saved at the end of that file.
+Before the run, `bench/check_models.py` read OpenRouter's public model list. All planned models were available, and all open models accepted the temperature and token-limit settings. The estimated cost for the open models was $0.59 to $1.68. The table is saved at the end of that file.
 
 ### 10.4 Llama 3.2 3B: removed
 
@@ -498,7 +498,7 @@ GPT-5.1 and Claude Sonnet 5.5 are planned. Their sizes are not public, so they c
 
 ### 11.1 Small test first
 
-`stage2/test_run.py` sent 18 prompts (2 per k plus 6 Google prompts) using the real code:
+`bench/test_run.py` sent 18 prompts (2 per k plus 6 Google prompts) using the real code:
 
 - **Gemma 3 4B:** 18 of 18 answers `ok`, cost reported for every call, $0.0012 in total, longest answer 977 tokens.
 - **Llama 3.2 3B:** every call failed with error 429 (section 10.4).
@@ -540,9 +540,9 @@ The full Stage 2 run cost **$0.64** for 4,205 answers, far under the $20 limit.
 
 ## 12. Scoring
 
-`stage2/score.py` checks every answer with Google's official code, unchanged. It writes **1 row per instruction**, not per prompt.
+`bench/score.py` checks every answer with Google's official code, unchanged. It writes **1 row per instruction**, not per prompt.
 
-- 2,434 instructions per model (1,600 in my prompts + 834 in Google's), × 5 models = **12,170 rows** in `stage2/scores/per_instruction.jsonl`.
+- 2,434 instructions per model (1,600 in my prompts + 834 in Google's), × 5 models = **12,170 rows** in `bench/scores/per_instruction.jsonl`.
 - 0 answers missing.
 
 One row looks like this:
@@ -578,7 +578,7 @@ Are my new prompts as fair as Google's? If they were much easier or much harder,
 
 ### 13.2 Method
 
-For each model, at k = 1 to 3 only (Google's prompts go up to 3), I compared the share of instructions followed on my prompts with the share on Google's prompts. The limit, set before the run, was **±5 points** (`stage2/check.py`).
+For each model, at k = 1 to 3 only (Google's prompts go up to 3), I compared the share of instructions followed on my prompts with the share on Google's prompts. The limit, set before the run, was **±5 points** (`bench/check.py`).
 
 ### 13.3 Result
 
@@ -596,7 +596,7 @@ All 5 models pass. The biggest difference is 2.4 points. My prompts score higher
 
 ## 14. Findings
 
-All findings below use my 300 prompts and the strict score, unless stated. All tables come from `stage2/analyze.py`, which saves them in `stage2/results/`.
+All findings below use my 300 prompts and the strict score, unless stated. All tables come from `bench/analyze.py`, which saves them in `bench/results/`.
 
 ### 14.0 How to read the error ranges
 
@@ -619,7 +619,7 @@ With 50 prompts per k, every score has some uncertainty. I show a 95% range: the
 
 *Each cell: % of instructions followed \| % of prompts fully passed.*
 
-![Figure 1: heatmap of both scores by model and k](../stage2/figures/1_heatmap.png)
+![Figure 1: heatmap of both scores by model and k](../bench/figures/1_heatmap.png)
 
 **What it shows:**
 
@@ -646,7 +646,7 @@ At k = k\*, the chance is exactly 50%. The curve has only 2 numbers, k\* and slo
 | Gemma 3 27B | 4.2 | 3.7 – 4.8 | 5.3 | 2.17 |
 | Llama 3.3 70B | 4.2 | 3.7 – 4.8 | 5.3 | 2.21 |
 
-![Figure 3: capacity k* against model size](../stage2/figures/3_capacity.png)
+![Figure 3: capacity k* against model size](../bench/figures/3_capacity.png)
 
 **What it shows:**
 
@@ -660,7 +660,7 @@ At k = k\*, the chance is exactly 50%. The curve has only 2 numbers, k\* and slo
 
 ### 14.3 Size curves
 
-![Figure 2: instructions followed against model size, one panel per k](../stage2/figures/2_size_curves.png)
+![Figure 2: instructions followed against model size, one panel per k](../bench/figures/2_size_curves.png)
 
 At low k, the models are close and the ranges overlap. At high k, the size effect is clear inside each family. The smallest models swap places: at k = 1, Llama 8B is ahead of Gemma 4B (86% vs 82%), but from k = 5 on, Gemma 4B is ahead (75% vs 66% at k = 13).
 
@@ -682,7 +682,7 @@ Each shape has 2 numbers, so the comparison is fair. The best fit has the lowest
 | Gemma 3 27B | cliff | yes (gap 2.2) | no clear shape | k = 2 → 3 (−22) |
 | Llama 3.3 70B | cliff | yes (gap 2.7) | no clear shape | k = 2 → 3 (−24) |
 
-![Figure 4: shape of the drop for each model](../stage2/figures/4_shape.png)
+![Figure 4: shape of the drop for each model](../bench/figures/4_shape.png)
 
 **What it shows:**
 
@@ -711,7 +711,7 @@ Each shape has 2 numbers, so the comparison is fair. The best fit has the lowest
 | Gemma 3 27B | 87.3 | 80.9 | −6.4 |
 | Llama 3.3 70B | 91.7 | 82.0 | −9.7 |
 
-![Figure 5: predicted vs real scores](../stage2/figures/5_baseline.png)
+![Figure 5: predicted vs real scores](../bench/figures/5_baseline.png)
 
 **What it shows:**
 
@@ -739,9 +739,9 @@ For each of Google's type groups, I compared the solo rate with the rate in long
 
 *Positive = points lost from solo to k = 8 and 13. Negative = the group scored a little higher in long lists.*
 
-![Figure 6: pass rate of each type group as k grows](../stage2/figures/6_type_groups.png)
+![Figure 6: pass rate of each type group as k grows](../bench/figures/6_type_groups.png)
 
-![Figure 7: trade-offs, drop per group and model](../stage2/figures/7_tradeoffs.png)
+![Figure 7: trade-offs, drop per group and model](../bench/figures/7_tradeoffs.png)
 
 **What it shows:**
 
@@ -768,7 +768,7 @@ For each of Google's type groups, I compared the solo rate with the rate in long
 | Gemma 3 27B | 84 | 87 | 82 | −0.9 | no |
 | Llama 3.3 70B | **80** | 89 | 86 | **+6.2** | **yes** |
 
-![Figure 8: instructions followed at the start, middle and end of the list](../stage2/figures/8_position.png)
+![Figure 8: instructions followed at the start, middle and end of the list](../bench/figures/8_position.png)
 
 **What it shows:**
 
@@ -815,7 +815,7 @@ Both models in a pair answered the same prompts, so I compared them **prompt by 
 
 ## 15. Figures
 
-All figures are in `stage2/figures/`. `stage2/figures.py` draws them with Python and Matplotlib from the CSV files in `stage2/results/`.
+All figures are in `bench/figures/`. `bench/figures.py` draws them with Python and Matplotlib from the CSV files in `bench/results/`.
 
 | # | File | Shows |
 |---|---|---|
@@ -887,7 +887,7 @@ Bugs 2 and 3 happen only when the code draws settings at random, which is what S
 
 ### 17.1 One command
 
-`stage2/run_pilot.py` runs the whole pilot in order and stops at the first step that fails:
+`bench/run_pilot.py` runs the whole pilot in order and stops at the first step that fails:
 
 1. Build the prompts (`build_dataset.py`)
 2. Ask the models (`generate.py`, once per model)
@@ -921,7 +921,7 @@ pip install -r requirements.txt
 python -c "import nltk; nltk.download('punkt_tab')"
 cp .env.example .env                     # then add your OPENROUTER_API_KEY
 cd ifeval-replication && bash download_ifeval.sh && cd ..
-cd stage2
+cd bench
 python run_pilot.py                      # add --generate to ask the models
 ```
 
@@ -1032,7 +1032,7 @@ python run_pilot.py                      # add --generate to ask the models
 
 ### A. Full result tables
 
-All result tables are saved as CSV files in `stage2/results/`, and their summaries are written at the end of `stage2/analyze.py`.
+All result tables are saved as CSV files in `bench/results/`, and their summaries are written at the end of `bench/analyze.py`.
 
 | File | Contents |
 |---|---|

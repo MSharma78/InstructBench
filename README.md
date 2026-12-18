@@ -30,12 +30,12 @@ Each model answered 841 prompts: my 300 plus Google's 541. Total cost: $0.64.
 - **No "lost in the middle".** Only Llama 3.3 70B misses its first instructions more often.
 - **My prompts are fair.** At 1 to 3 instructions, they score within 2.4 points of Google's prompts for every model.
 
-![Both scores for every model and k](stage2/figures/1_heatmap.png)
+![Both scores for every model and k](bench/figures/1_heatmap.png)
 
 ### Run
 
 ```bash
-cd stage2
+cd bench
 python run_pilot.py              # score, check, analyze, draw figures (free)
 python run_pilot.py --generate   # also ask the models (costs money)
 python run_pilot.py --rebuild    # also rebuild the 300 prompts (same seed, same prompts)
@@ -45,7 +45,7 @@ A full rerun gives every file exactly the same.
 
 ### Files
 
-All files below are in `stage2/`.
+All files below are in `bench/`.
 
 | File | What it does |
 |------|--------------|

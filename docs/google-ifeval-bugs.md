@@ -17,7 +17,7 @@ All line numbers are in `instruction_following_eval/instructions.py` (Google's o
 - **Found in:** Stage 2, TASK-005 (prompt builder)
 - **What happens:** When no setting is given, the code picks the paragraph number with `random.randint(1, self._num_paragraphs + 1)`. `randint` includes both ends, so it can pick 1 more than the number of paragraphs. Example: "There should be 4 paragraphs ... Paragraph 5 must start with word medium."
 - **Effect:** No answer can pass this instruction.
-- **My fix:** `ok()` in `stage2/compose.py` throws away any prompt where the paragraph number is bigger than the paragraph count.
+- **My fix:** `ok()` in `bench/compose.py` throws away any prompt where the paragraph number is bigger than the paragraph count.
 - **Known?** I reported it in Google issue [#3542](https://github.com/google-research/google-research/issues/3542), with bug 3.
 
 ## 3. The sentence instruction can ask for "less than 1 sentence"
@@ -26,7 +26,7 @@ All line numbers are in `instruction_following_eval/instructions.py` (Google's o
 - **Found in:** Stage 2, TASK-007 (prompt test)
 - **What happens:** When no setting is given, the code picks the number with `random.randint(1, _MAX_NUM_SENTENCES)` and the relation "less than" or "at least" at random. So it can ask for "less than 1 sentence".
 - **Effect:** Every answer with text has at least 1 sentence, so only an empty answer can pass this instruction. An empty answer does not do the task.
-- **My fix:** `ok()` in `stage2/compose.py` throws away any prompt with "less than 1 sentence".
+- **My fix:** `ok()` in `bench/compose.py` throws away any prompt with "less than 1 sentence".
 - **Known?** I reported it in Google issue [#3542](https://github.com/google-research/google-research/issues/3542), with bug 2.
 
 ## 4. An answer with no words passes the language check

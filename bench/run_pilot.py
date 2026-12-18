@@ -22,7 +22,7 @@ from config import DATASETS_DIR, MODELS
 
 # the same python that runs this file (the venv one), so every step uses the same packages
 PYTHON = sys.executable
-# every step runs inside stage2/, where the scripts and folders are
+# every step runs inside bench/, where the scripts and folders are
 HERE = Path(__file__).parent
 
 

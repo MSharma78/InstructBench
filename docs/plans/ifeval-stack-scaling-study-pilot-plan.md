@@ -242,10 +242,10 @@ What can go wrong, and how we stop it:
 
 ### Work Chunks
 
-This is the list we follow for the pilot. All new code goes in `stage2/`.
+This is the list we follow for the pilot. All new code goes in `bench/`.
 
 **Phase 1: Build the prompts (no cost)**
-1. **Setup.** Create the `stage2/` files. Use Google's IFEval code from `ifeval-replication/`. Add `config.py` with the 8 models and their sizes. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
+1. **Setup.** Create the `bench/` files. Use Google's IFEval code from `ifeval-replication/`. Add `config.py` with the 8 models and their sizes. Add the new packages to `requirements.txt` (`statsmodels`, `scipy`, `matplotlib`).
 2. **Instruction list** (`registry.py`). Collect the 21 IFEval instruction types we can stack, and how to pick a setting for each one, for example the word count. The letter instruction uses only a–z.
 3. **Clash list** (`conflict.py`). Load Google's clash list and add our 2 extra clashes. A test checks known clashes, for example lowercase and uppercase.
 4. **Topic list** (`topics.py`). Write 60 or more writing topics that are not from IFEval.

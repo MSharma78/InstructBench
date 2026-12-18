@@ -23,16 +23,16 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - 2026-06-28: Roadmap = 3 epics mapped to plan phases; backlog = 14 tasks from acceptance criteria; 8 ADRs carried from brainstorm.
 - 2026-06-28: Review fix — TASK-004 status open→blocked (had unmet deps). Repointed epic-level blockers to gate tasks: TASK-008/009 → TASK-007, TASK-012 → TASK-011 (so they auto-unblock on gate completion).
 - BACKLOG rewritten to match the 17 work chunks in the plan (TASK-001..017). IN-001..003 resolved. Models: Llama 3B/8B/70B, Gemma 3 4B/12B/27B, GPT-5.1, Claude Sonnet 5.5. Thinking off. Stop at $20.
-- TASK-001 — stage2/ folders, config.py (paths, 8 models, run settings), and Stage 2 packages in requirements.txt done. Packages installed in venv. TASK-001 done.
-- TASK-002 done: stage2/registry.py (25 types, 4 solo-only, 21 stackable, make()).
-- TASK-003 done: stage2/conflict.py (CLASHES, EXTRA, clashes()) and stage2/test_conflict.py (all tests pass).
-- TASK-004 in progress: stage2/topics.py has 60 topics (45 by Claude, 15 by me). No overlap with IFEval prompts. 3 false-premise topics reworded. TASK-004 done.
-- TASK-005 done: stage2/compose.py (pick, build, ok). 3,000 test prompts, 0 impossible. Second Google bug found (nth paragraph can be 1 more than the paragraph count). Add it to the Stage 2 report (TASK-017).
-- TASK-006 done: stage2/datasets/pilot.jsonl (300 prompts, 50 per k). Same seed gives the identical file.
+- TASK-001 — bench/ folders, config.py (paths, 8 models, run settings), and Stage 2 packages in requirements.txt done. Packages installed in venv. TASK-001 done.
+- TASK-002 done: bench/registry.py (25 types, 4 solo-only, 21 stackable, make()).
+- TASK-003 done: bench/conflict.py (CLASHES, EXTRA, clashes()) and bench/test_conflict.py (all tests pass).
+- TASK-004 in progress: bench/topics.py has 60 topics (45 by Claude, 15 by me). No overlap with IFEval prompts. 3 false-premise topics reworded. TASK-004 done.
+- TASK-005 done: bench/compose.py (pick, build, ok). 3,000 test prompts, 0 impossible. Second Google bug found (nth paragraph can be 1 more than the paragraph count). Add it to the Stage 2 report (TASK-017).
+- TASK-006 done: bench/datasets/pilot.jsonl (300 prompts, 50 per k). Same seed gives the identical file.
 - TASK-007 done: perfect.py + test_prompts.py. Found 5 kinds of impossible prompts (19 of our 300). Fixed in compose.py ok(), dataset rebuilt, 0 impossible. Google bugs now tracked in docs/google-ifeval-bugs.md (3 so far). EPIC-01 done.
-- TASK-008 done: stage2/generate.py (token limit base 1024, labels, cost, resume, $20 stop, 10-empty stop). Tested with a fake model, no API calls.
-- TASK-009 done: stage2/score.py + test_score.py. Fake-answer end-to-end check passes.
-- TASK-010 done: stage2/check_models.py (first check saved at the end of the file). All 8 models available, prices unchanged. Full run for 6 open models estimated at $0.59 to $1.68.
+- TASK-008 done: bench/generate.py (token limit base 1024, labels, cost, resume, $20 stop, 10-empty stop). Tested with a fake model, no API calls.
+- TASK-009 done: bench/score.py + test_score.py. Fake-answer end-to-end check passes.
+- TASK-010 done: bench/check_models.py (first check saved at the end of the file). All 8 models available, prices unchanged. Full run for 6 open models estimated at $0.59 to $1.68.
 - TASK-011 partly done: Gemma 3 4B test passed (18/18 ok, cost sent, 0 cut off). Llama 3.2 3B 429 (single provider busy); ask() retries raised to 8 tries / ~4 min; Llama 3.2 3B switched off in config.py for now. OpenRouter credit left: about $5.26.
 - TASK-012: Gemma 3 4B done (841 prompts, $0.06). 15 cut-offs (mostly IFEval k=1 long documents). Token limit changed to a fixed 4096 for every prompt and model. The 15 were asked again (new answers replace the old ones): 14 now ok (longest 2,688 tokens), 1 still cut off (a repetition loop at k=13).
 - TASK-012: Llama 3.1 8B done (841 prompts, $0.034). 826 ok, 15 cut off (all repetition loops), 0 empty. All passed drops below 50% at k=3. Total spent: $0.09.
@@ -51,7 +51,7 @@ ProMa infused into Instruct-Bench and seeded from the Pilot plan (docs/plans/ife
 - TASK-014 part 7 done: family -> results/family.csv. Bigger is better in both families; Llama gain grows with k, Gemma gain flat with smaller returns per step. All 7 parts done.
 - TASK-014 done. Plan and ROADMAP updated: real file names (results/*.csv), 2-number k* curve, GLMM moved to Future Considerations.
 - TASK-015 part 1 done: figures.py heatmap -> figures/1_heatmap.png. Colors checked for colorblind safety (validator: all pass).
-- TASK-015 done: 8 figures in stage2/figures/, each opened and checked. shape.csv now also holds each shape's 2 numbers.
+- TASK-015 done: 8 figures in bench/figures/, each opened and checked. shape.csv now also holds each shape's 2 numbers.
 - TASK-016 done: run_pilot.py. Free-mode test gave files identical to the committed ones.
 - TASK-017 done: docs/report.md. All numbers checked against the result files. EPIC-03 exit criteria 3/3. README update split out as TASK-018.
 - TASK-018 done: README.md covers both stages. EPIC-03 done. All 18 pilot tasks done.

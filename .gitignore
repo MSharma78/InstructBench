@@ -59,8 +59,8 @@ Thumbs.db
 *.log
 
 # Stage 2 test output
-stage2/impossible.jsonl
+bench/impossible.jsonl
 
 # private notes, only for me
-stage2/study.md
+bench/study.md
 docs/report-checklist.md
