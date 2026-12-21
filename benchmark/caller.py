@@ -1,6 +1,6 @@
 # T02
-# Sends 1 prompt to 1 model on OpenRouter and returns 1 record to save.
-# Reused from bench/generate.py (part 3), plus the provider name and the token counts.
+# sends 1 prompt to 1 model on openrouter and returns 1 record to save
+# reused from bench/generate.py (part 3)
 
 import os
 import time
@@ -8,20 +8,26 @@ import time
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from config import MAX_TOKENS, TEMPERATURE
+from config import MAX_TOKENS, REASONING, TEMPERATURE
 
-# loads the api key from the .env file in E:\Instruct-Bench
+# loads the api key from .env
 load_dotenv()
 
 # one client for all models, pointed at openrouter
 client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY"))
 
 
-def ask(model_id, prompt, max_tokens=MAX_TOKENS):
-    """Sends 1 prompt to 1 model. Returns the answer, its label and what it cost."""
+def ask(model_id, prompt, max_tokens=MAX_TOKENS, reasoning=REASONING):
+    """Sends 1 prompt to 1 model. Returns the answer, its label and its cost."""
     record = {"model": model_id}
 
-    # try up to 8 times (openrouter sometimes says "too many requests" or has a short error)
+    # usage = ask openrouter to send the cost
+    extra = {"usage": {"include": True}}
+    # reasoning = thinking setting. default is thinking off. None = the model's own default
+    if reasoning is not None:
+        extra["reasoning"] = reasoning
+
+    # try up to 8 times (openrouter sometimes says "too many requests")
     for attempt in range(8):
         try:
             reply = client.chat.completions.create(
@@ -29,13 +35,12 @@ def ask(model_id, prompt, max_tokens=MAX_TOKENS):
                 messages=[{"role": "user", "content": prompt}],
                 temperature=TEMPERATURE,
                 max_tokens=max_tokens,
-                # ask openrouter to send the cost of this call
-                extra_body={"usage": {"include": True}},
+                extra_body=extra,
             )
             break
         except Exception as error:
             last_error = str(error)
-            # wait 2, 4, 8, 16, 32, 60, 60, 60 seconds before the next try
+            # wait 2, 4, 8, 16, 32, 60, 60, 60 seconds
             time.sleep(min(60, 2 ** (attempt + 1)))
     else:
         # 8 failures: save the error, so the prompt is not skipped silently
@@ -43,22 +48,22 @@ def ask(model_id, prompt, max_tokens=MAX_TOKENS):
         return record
 
     choice = reply.choices[0]
-    text = choice.message.content
     usage = reply.usage
+    text = choice.message.content
 
     record["response"] = text
-    # "stop" = the model finished, "length" = cut off at the token limit
+    # stop = finished, length = cut off at the token limit
     record["finish_reason"] = choice.finish_reason
-    # which company served the answer. openrouter adds this field, so the sdk keeps it as an extra
+    # the company that served the answer
     record["provider"] = getattr(reply, "provider", None)
-    # tokens: prompt = what we sent, answer = what the model wrote, thinking = hidden notes (part of answer)
-    record["prompt_tokens"] = usage.prompt_tokens if usage else 0
-    record["answer_tokens"] = usage.completion_tokens if usage else 0
-    details = getattr(usage, "completion_tokens_details", None)
-    record["thinking_tokens"] = (getattr(details, "reasoning_tokens", 0) or 0) if details else 0
-    record["cost"] = (getattr(usage, "cost", 0) or 0) if usage else 0
+    # tokens we sent, tokens the model wrote, and how many of those were thinking
+    record["prompt_tokens"] = usage.prompt_tokens
+    record["answer_tokens"] = usage.completion_tokens
+    details = usage.completion_tokens_details
+    record["thinking_tokens"] = (details.reasoning_tokens or 0) if details else 0
+    record["cost"] = getattr(usage, "cost", 0)
 
-    # the label: what kind of answer is it?
+    # label: what kind of answer is it?
     if not text or not text.strip():
         record["label"] = "empty"
     elif choice.finish_reason == "length":
@@ -68,7 +73,6 @@ def ask(model_id, prompt, max_tokens=MAX_TOKENS):
     return record
 
 
-# test: python caller.py -> sends 1 short prompt to the smallest model
+# test: python caller.py
 if __name__ == "__main__":
-    import json
-    print(json.dumps(ask("qwen/qwen3.5-9b", "Name 3 colours. Answer in one line."), indent=2))
+    print(ask("qwen/qwen3.5-9b", "Name 3 colours. Answer in one line."))

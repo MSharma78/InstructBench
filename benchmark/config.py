@@ -38,5 +38,8 @@ MAX_TOKENS = 8192
 # 0 = the model picks its most likely answer every time
 TEMPERATURE = 0
 
+# Thinking off. T03 tested this on all 7 models: thinking tokens dropped to 0 for every model
+REASONING = {"enabled": False}
+
 # The run stops when the cost reaches this limit (dollars)
 MAX_COST = 20

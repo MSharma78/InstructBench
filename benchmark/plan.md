@@ -27,7 +27,7 @@
   - Do not fix a provider. OpenRouter chooses it.
   - Done when: one test request to 1 model returns an answer with these fields.
 
-- [ ] **T03. Model check**
+- [x] **T03. Model check**
   - For each of the 7 models, check on OpenRouter:
     - it is available and a provider answers (no error 429),
     - its weights are open,
