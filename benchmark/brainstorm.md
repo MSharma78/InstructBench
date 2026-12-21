@@ -1,4 +1,4 @@
-# Brainstorm: new benchmark
+# Brainstorm: Instruction Following Benchmark
 
 Benchmark of 300 prompts with 100 instructions each.
 
