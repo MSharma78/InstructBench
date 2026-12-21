@@ -21,7 +21,7 @@
   - Write `config.py`: folder paths, the 7 models, seed, token limit 8,192, temperature 0 and a cost limit of $20. The run stops if it reaches this limit.
   - Done when: `config.py` imports without errors.
 
-- [ ] **T02. OpenRouter caller**
+- [x] **T02. OpenRouter caller**
   - Copy the working caller from `bench/generate.py` into `benchmark/` and cut it down to what this benchmark needs.
   - Save with each answer: the provider name, `finish_reason` and the token counts. T24 needs `finish_reason` to find cut-off answers.
   - Do not fix a provider. OpenRouter chooses it.
