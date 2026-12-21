@@ -61,13 +61,15 @@ Benchmark of 300 prompts with 100 instructions each.
 - The 300 prompts are in 3 groups of 100:
   - Prompts 1 to 100 use only Way 1.
   - Prompts 101 to 200 use only Way 2.
-  - Prompts 201 to 300 mix Way 1 and Way 2. Each single prompt has both kinds of instruction, in mixed order. The split is 50 Way 1 and 50 Way 2.
+  - Prompts 201 to 300 mix Way 1 and Way 2. Each single prompt has both kinds of instruction, in mixed order. The split is 50 Way 1 and 50 Way 2. The 50 Way 2 rules go 5 to each paragraph.
 - One instruction is one rule that code can check as pass or fail.
 - Every answer is in English.
 - Every prompt asks for an expository essay, for example "Write an essay that explains how bees make honey."
 - I use 100 topics. Each topic appears once in each group (Way 1, Way 2, mixed). So a difference between the groups does not come from the topic.
 - Way 1 words come from a fixed list of about 1,000 common English nouns.
 - In Way 2, each paragraph gets exactly 10 rules (10 × 10 = 100).
+- Way 1 rules check the whole answer, including any text before P1 or after P10.
+- Word checks ignore upper and lower case. "RIVER" counts for "Use the word *river*".
 - The 100 rules in a prompt are shuffled and numbered 1 to 100, so I can study position.
 - I write my own checkers. I do not adapt Google's IFEval checkers.
 - If a paragraph is missing or badly marked, its Way 2 rules count as failed. I also report how often the structure breaks.
@@ -78,6 +80,10 @@ Benchmark of 300 prompts with 100 instructions each.
   - Qwen 3.5: `qwen/qwen3.5-9b`, `qwen/qwen3.5-27b`, `qwen/qwen3.5-122b-a10b`, `qwen/qwen3.5-397b-a17b`
   - Nemotron 3: `nvidia/nemotron-3-nano-30b-a3b`, `nvidia/nemotron-3-super-120b-a12b`, `nvidia/nemotron-3-ultra-550b-a55b`
 - Settings: temperature 0, thinking off, 1 answer for each prompt. The token limit starts at 8,192. If any answer is cut off, I raise the limit and ask again. No cut-off answers stay in the final data.
+- If a model cannot turn thinking off, I keep it with thinking on. The report marks it, because thinking can raise its score apart from its size.
+- I do not fix an OpenRouter provider. OpenRouter chooses it, and I save the provider name with each answer.
+- The cost limit is $20. The run stops if it reaches this limit. The estimate is about $8.
+- Every result has a 95% confidence interval, so I can tell a real difference from luck.
 - All code for this benchmark is in `benchmark/`. Working code from `bench/` can be reused.
 - Tasks live only in `benchmark/plan.md`, as a checklist. 
 - Output: a report and a README. The dataset is released on GitHub.
@@ -126,7 +132,6 @@ Benchmark of 300 prompts with 100 instructions each.
 
 - Do not use words that contain double letters.
 - Person: write strictly in the first person, or in the second person.
-- Ratio and proportion: for example, keep the example section twice as long as the definitions.
 - Number format: spell out numbers below 10, and use numerals for 10 and above.
 
 ## Type grouping (draft)
@@ -154,5 +159,4 @@ Benchmark of 300 prompts with 100 instructions each.
 - `punctuation:no_comma`: "P5 has no commas."
 - Double letters: "P10 has no words with double letters, such as *letter* or *book*."
 - Person: "P4 is written in the second person."
-- Ratio: "P2 is at least twice as long as P3."
 - Number format: "P6 has at least 2 numbers. Spell out numbers below 10, and use numerals for 10 and above."
