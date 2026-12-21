@@ -39,7 +39,7 @@
 
 ## Phase 2: Inputs
 
-- [ ] **T04. 100 topics**
+- [x] **T04. 100 topics**
   - Write `topics.py` with 100 expository topics in areas such as science, history, nature, technology, daily life and food.
   - Rules: no repeats, nothing sensitive, every topic fits 10 paragraphs.
   - Done when: I approve the list.
