@@ -108,6 +108,7 @@
 - [ ] **T16. Settings check**
   - Write `ok()`. It throws away a prompt whose numbers or words cannot all be true.
   - Examples: a word that must be used and also must not be used, or a word limit that is too small for the other rules in the same paragraph.
+  - It also throws away a "do not use" word that is in the topic. Example: "Do not use the word *honey*" in an essay on how bees make honey.
   - Done when: the tests for each rule pass.
 
 - [ ] **T17. Perfect-answer builder**
