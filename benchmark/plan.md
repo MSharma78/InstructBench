@@ -16,7 +16,7 @@
 
 ## Phase 1: Setup
 
-- [ ] **T01. Folder and settings**
+- [x] **T01. Folder and settings**
   - Make the folders `datasets/`, `responses/`, `scores/`, `results/` and `figures/`.
   - Write `config.py`: folder paths, the 7 models, seed, token limit 8,192, temperature 0 and a cost limit of $20. The run stops if it reaches this limit.
   - Done when: `config.py` imports without errors.
