@@ -44,8 +44,8 @@
   - Rules: no repeats, nothing sensitive, every topic fits 10 paragraphs.
   - Done when: I approve the list.
 
-- [ ] **T05. Word list for Way 1**
-  - Write `words.py` with about 1,000 common English nouns.
+- [x] **T05. Word list for Way 1**
+  - Write `words.py` with 800 common English nouns.
   - Remove words with double letters, words that are numbers, and words that look like the P1 to P10 marks.
   - Done when: I approve the list.
 
