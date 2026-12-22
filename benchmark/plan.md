@@ -54,7 +54,7 @@
   - Example: "P7 has fewer than {n} words."
   - Done when: I approve all 19 sentences.
 
-- [ ] **T07. Early check: P marks and token limit**
+- [x] **T07. Early check: P marks and token limit**
   - Write 1 prompt by hand with 100 rules, in the wording from T06. Send it to the smallest and the largest model.
   - Check 1: the answer keeps the P1 to P10 marks.
   - Check 2: the answer is not cut off at 8,192 tokens. Record how many tokens it used.
