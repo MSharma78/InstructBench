@@ -2,6 +2,11 @@
 
 300 prompts. Each prompt asks for a 10-paragraph expository essay with 100 instructions. 7 open models answer every prompt. I measure the share of instructions each model follows.
 
+Each task has:
+- **summary:** what the task is supposed to do.
+- **done when:** how I know the task is finished.
+- **outcome:** what was done: files made, commands run and results. Filled in when the task is done.
+
 ## Workflow
 
 1. **Setup:** folders and settings.
@@ -17,185 +22,178 @@
 ## Phase 1: Setup
 
 - [x] **T01. Folder and settings**
-  - Make the folders `datasets/`, `responses/`, `scores/`, `results/` and `figures/`.
-  - Write `config.py`: folder paths, the 7 models, seed, token limit 8,192, temperature 0 and a cost limit of $20. The run stops if it reaches this limit.
-  - Done when: `config.py` imports without errors.
+  - **summary:** Make the folders `datasets/`, `responses/`, `scores/`, `results/` and `figures/`. Write `config.py`: folder paths, the 7 models, seed, token limit 8,192, temperature 0 and a cost limit of $20. The run stops if it reaches this limit.
+  - **done when:** `config.py` imports without errors.
+  - **outcome:** Made the 5 folders, each with an empty `.gitkeep` (Git does not save empty folders). Wrote `config.py` in 3 parts: folder paths that start from `HERE = Path(__file__).parent`, so the code works from any folder; the 7 models with family, total size and active size; and the settings `SEED = 0`, `MAX_TOKENS = 8192`, `TEMPERATURE = 0`, `MAX_COST = 20`. Test: `python -c "import config"` loaded 7 models, and the folders exist.
 
 - [x] **T02. OpenRouter caller**
-  - Copy the working caller from `bench/generate.py` into `benchmark/` and cut it down to what this benchmark needs.
-  - Save with each answer: the provider name, `finish_reason` and the token counts. T24 needs `finish_reason` to find cut-off answers.
-  - Do not fix a provider. OpenRouter chooses it.
-  - Done when: one test request to 1 model returns an answer with these fields.
+  - **summary:** Copy the working caller from `bench/generate.py` into `benchmark/` and cut it down to what this benchmark needs. Save with each answer: the provider name, `finish_reason` and the token counts. T24 needs `finish_reason` to find cut-off answers. Do not fix a provider. OpenRouter chooses it.
+  - **done when:** one test request to 1 model returns an answer with these fields.
+  - **outcome:** Wrote `caller.py` with 1 function, `ask(model_id, prompt, max_tokens, reasoning)`. Reused from `bench/generate.py`: 8 tries with waits up to 60 seconds, a saved `api_error` record instead of a silent skip, and the labels `ok`, `empty` and `cut_off`. New: `provider`, `prompt_tokens`, `answer_tokens` and `thinking_tokens`. Test: `python caller.py` sent "Name 3 colours" to Qwen 3.5 9B. Answer "Red, blue, and green.", `finish_reason` stop, provider PrimeIntellect, 0 thinking tokens, cost $0.000003.
 
 - [x] **T03. Model check**
-  - For each of the 7 models, check on OpenRouter:
-    - it is available and a provider answers (no error 429),
-    - its weights are open,
-    - its total size and active size,
-    - thinking can be turned off,
-    - its price.
-  - If a model cannot turn thinking off, keep it with thinking on. Mark it in the table, and give it a higher token limit, because thinking uses the same limit as the answer.
-  - Done when: a table of the 7 models is saved, and any problem model is reported to me.
+  - **summary:** For each of the 7 models, check on OpenRouter: it is available and a provider answers (no error 429), its weights are open, its total size and active size, thinking can be turned off, and its price. If a model cannot turn thinking off, keep it with thinking on. Mark it in the table, and give it a higher token limit, because thinking uses the same limit as the answer.
+  - **done when:** a table of the 7 models is saved, and any problem model is reported to me.
+  - **outcome:** All 7 models passed. Read OpenRouter's model list and the Hugging Face page of each model: all 7 have public weights (not gated), and the table has their licenses, sizes and prices. Wrote `check_models.py`: it sends 1 short question ("A farmer has 17 sheep. All but 9 run away. How many are left?") to each model 3 times, with the default setting, `{"enabled": False}` and `{"effort": "none"}`. All 21 calls answered "9", with no errors. 6 of 7 models think by default (only Qwen 3.5 9B does not). `{"enabled": False}` turned thinking off for all 7. So I added `REASONING = {"enabled": False}` to `config.py`, and `ask()` now sends it by default. No model needs the "keep thinking on" rule. Files: `results/models.md` (table and summary) and `results/model_check.jsonl` (the 21 answers). Cost $0.0027.
 
 ## Phase 2: Inputs
 
 - [x] **T04. 100 topics**
-  - Write `topics.py` with 100 expository topics in areas such as science, history, nature, technology, daily life and food.
-  - Rules: no repeats, nothing sensitive, every topic fits 10 paragraphs.
-  - Done when: I approve the list.
+  - **summary:** Write `topics.py` with 100 expository topics in areas such as science, history, nature, technology, daily life and food. Rules: no repeats, nothing sensitive, every topic fits 10 paragraphs.
+  - **done when:** I approve the list.
+  - **outcome:** Wrote `topics.py`: 10 areas × 10 topics (science, nature and animals, history and inventions, technology, daily life, food and cooking, earth and space, the human body, arts and culture, transport and cities). Each topic finishes the sentence "Write an essay that explains ...". Replaced "how honey is collected and sold", because it was too close to "how bees make honey", with "how olive oil is made". Check: 100 topics, 100 unique. I approved the list.
 
 - [x] **T05. Word list for Way 1**
-  - Write `words.py` with 800 common English nouns.
-  - Remove words with double letters, words that are numbers, and words that look like the P1 to P10 marks.
-  - Done when: I approve the list.
+  - **summary:** Write `words.py` with 800 common English nouns. Remove words with double letters, words that are numbers, and words that look like the P1 to P10 marks.
+  - **done when:** I approve the list.
+  - **outcome:** Wrote `words.py`: `RAW` (nouns written by hand, in groups such as animals, food, home and tools), `BANNED` (10 words that sound like instruction words, for example "page" and "question"), `has_double()`, and the final `WORDS` list, which removes double-letter words, banned words and repeats. The first version had 671 words. I asked for 800, so 3 more groups were added and 6 unclear words were removed (date, token, invoice, contract, license, visa). "harbor" was removed to keep only "harbour". Checks: 800 words, 0 double letters, 0 banned, all plain lowercase. `plan.md` and `brainstorm.md` changed from "about 1,000" to "800". I approved the list.
 
 - [x] **T06. Wording of each instruction type**
-  - Write one fixed sentence for each of the 19 types: 4 Way 1 types and 15 Way 2 types.
-  - Example: "P7 has fewer than {n} words."
-  - Done when: I approve all 19 sentences.
+  - **summary:** Write one fixed sentence for each of the 19 types: 4 Way 1 types and 15 Way 2 types. Example: "P7 has fewer than {n} words."
+  - **done when:** I approve all 19 sentences.
+  - **outcome:** Wrote `wording.py`: `FRAME` (the start of every prompt: topic, 10 paragraphs, the marks P1: to P10:), `WAY1` (4 sentences) and `WAY2` (16 sentences, because "person" has 2 versions: first and second person). 3 choices: "exact word", so "rivers" does not count for "river"; bullets start with "- ", so they cannot mix with highlights in \*; and sentences and words can be "at least" or "fewer than". I approved the sentences.
 
 - [x] **T07. Early check: P marks and token limit**
-  - Write 1 prompt by hand with 100 rules, in the wording from T06. Send it to the smallest and the largest model.
-  - Check 1: the answer keeps the P1 to P10 marks.
-  - Check 2: the answer is not cut off at 8,192 tokens. Record how many tokens it used.
-  - Done when: both checks pass, or I approve a change to the P mark format or the token limit.
+  - **summary:** Write 1 prompt by hand with 100 rules, in the wording from T06. Send it to the smallest and the largest model. Check 1: the answer keeps the P1 to P10 marks. Check 2: the answer is not cut off at 8,192 tokens. Record how many tokens it used.
+  - **done when:** both checks pass, or I approve a change to the P mark format or the token limit.
+  - **outcome:** Wrote `early_check.py`: it builds 1 rough mixed prompt (50 Way 1 + 50 Way 2 rules, 5 for each paragraph, topic "how rainbows form") and sends it to Qwen 3.5 9B and Nemotron 3 Ultra. Both checks passed. Both models kept P1 to P10 in order. Answers used 260 and 391 tokens, so none was cut off, and the limit stays at 8,192. Both wrote very short paragraphs. Nemotron wrote some text about the rules inside the essay. Files: `results/early_check.jsonl` (prompt and answers) and `results/early_check.md` (summary). Cost $0.002.
 
 - [x] **T08. Number ranges**
-  - For each type with a number, choose the range the code can pick from. Example: "fewer than {n} words", with n from 30 to 80.
-  - Each range must not be too tight (impossible) or too loose (free).
-  - Done when: I approve all ranges.
+  - **summary:** For each type with a number, choose the range the code can pick from. Each range must not be too tight (impossible) or too loose (free).
+  - **done when:** I approve all ranges.
+  - **outcome:** Wrote `ranges.py`. Way 1: word at least n times, n = 2 to 4. Letter fewer than n times, n = 5 to 15, with the rare letters j, q, x and z only. Way 2: sentences at least 2 to 4 or fewer than 5 to 8; words at least 40 to 100 or fewer than 120 to 200; placeholders 1 to 3; bullets 2 to 4; highlights 1 to 3; capital words 2 to 5; numbers 2 to 4. "At least" and "fewer than" have the same chance. Fixed choices: 10 first words and 5 end phrases, checked for no double letters and no commas. The longest essay is about 2,000 words, well under the token limit. I approved the ranges.
 
 - [x] **T09. Mix of the Way 1 types**
-  - Decide how many of the 4 Way 1 types go into one prompt. Example: 40 "use the word", 20 "use at least n times", 20 "do not use", 20 "letter fewer than n times".
-  - Do the same for the 50 Way 1 rules in the mixed prompts.
-  - Done when: I approve the mix, and it is written in `brainstorm.md`.
+  - **summary:** Decide how many of the 4 Way 1 types go into one prompt, for the 100 rules in Way 1 prompts and for the 50 Way 1 rules in the mixed prompts. There are only 4 letters, so a prompt has at most 4 letter rules.
+  - **done when:** I approve the mix, and it is written in `brainstorm.md`.
+  - **outcome:** Way 1 only: 60 "use the word", 20 "use the word at least n times", 16 "do not use the word" and 4 "letter fewer than n times". Mixed: 30, 10, 8 and 2, which is exactly half, with the letters rounded. "Do not use" is kept small, because random nouns are almost never used by chance, so these rules are nearly free passes. Each Way 1 prompt uses 96 different words. Written in `brainstorm.md` and in `ranges.py` as `MIX_WAY1_ONLY` and `MIX_MIXED`. I approved the mix.
 
 ## Phase 3: Checkers
 
-- [ ] **T10. Paragraph splitter**
-  - Write code that cuts an answer into P1 to P10.
-  - It reports a missing or badly marked paragraph.
-  - Write tests: a correct essay, a missing P7, P marks in bold (`**P3**`), and extra text before P1.
-  - Done when: all tests pass.
+- [x] **T10. Paragraph splitter**
+  - **summary:** Write code that cuts an answer into P1 to P10. It reports a missing or badly marked paragraph. Write tests: a correct essay, a missing P7, P marks in bold (`**P3**`), and extra text before P1.
+  - **done when:** all tests pass.
+  - **outcome:** Wrote `paragraphs.py` with 1 function, `split(answer)`. It finds marks at the start of a line (`P3:`, `**P3:**`, `## P3:` or `p3:`) and cuts the text from each mark to the next. It returns the paragraphs as `{number: text}` and the list of missing numbers. If a number comes twice, it keeps the first. Text before P1 is in no paragraph. The 4 tests are at the bottom of `paragraphs.py`, under `if __name__ == "__main__":`, so `python paragraphs.py` runs them and an import does not. All 4 passed, and the result is pasted as comments at the end of the file. Also tried `split()` on the 2 real answers from T07: both gave P1 to P10 with nothing missing.
 
 - [ ] **T11. Way 1 checkers**
-  - Write 4 checkers for the whole essay: word used, word used at least n times, word not used, and letter fewer than n times.
-  - They check the whole answer, including any text before P1 or after P10.
-  - Word checks ignore upper and lower case. "RIVER" counts for "Use the word *river*".
-  - Write 1 pass test and 1 fail test for each checker.
-  - Done when: all tests pass.
+  - **summary:** Write 4 checkers for the whole essay: word used, word used at least n times, word not used, and letter fewer than n times. They check the whole answer, including any text before P1 or after P10. Word checks ignore upper and lower case. "RIVER" counts for "Use the word *river*". Write 1 pass test and 1 fail test for each checker.
+  - **done when:** all tests pass.
+  - **outcome:**
 
 - [ ] **T12. Way 2 checkers, part 1 (12 types from IFEval ideas)**
-  - Write 12 checkers that check one paragraph: sentences, words, first word, placeholders, bullet points, highlights, end phrase, quotation marks, capital words, all capitals, all lowercase and no commas.
-  - Write 1 pass test and 1 fail test for each checker.
-  - Done when: all tests pass.
+  - **summary:** Write 12 checkers that check one paragraph: sentences, words, first word, placeholders, bullet points, highlights, end phrase, quotation marks, capital words, all capitals, all lowercase and no commas. Write 1 pass test and 1 fail test for each checker.
+  - **done when:** all tests pass.
+  - **outcome:**
 
 - [ ] **T13. Way 2 checkers, part 2 (my 3 ideas)**
-  - Write 3 checkers: no double letters, second or first person, and number format.
-  - Write 1 pass test and 1 fail test for each checker.
-  - Done when: all tests pass.
+  - **summary:** Write 3 checkers: no double letters, second or first person, and number format. Write 1 pass test and 1 fail test for each checker.
+  - **done when:** all tests pass.
+  - **outcome:**
 
 - [ ] **T14. Edge cases**
-  - Test every checker on an empty answer, a cut-off answer and an answer with markdown.
-  - Done when: no checker crashes, and every result is pass or fail.
+  - **summary:** Test every checker on an empty answer, a cut-off answer and an answer with markdown.
+  - **done when:** no checker crashes, and every result is pass or fail.
+  - **outcome:**
 
 ## Phase 4: Fairness
 
 - [ ] **T15. Clash list**
-  - List the Way 2 types that cannot be in the same paragraph. Example: "all capitals" and "all lowercase".
-  - Done when: I approve the list.
+  - **summary:** List the Way 2 types that cannot be in the same paragraph. Example: "all capitals" and "all lowercase".
+  - **done when:** I approve the list.
+  - **outcome:**
 
 - [ ] **T16. Settings check**
-  - Write `ok()`. It throws away a prompt whose numbers or words cannot all be true.
-  - Examples: a word that must be used and also must not be used, or a word limit that is too small for the other rules in the same paragraph.
-  - It also throws away a "do not use" word that is in the topic. Example: "Do not use the word *honey*" in an essay on how bees make honey.
-  - Done when: the tests for each rule pass.
+  - **summary:** Write `ok()`. It throws away a prompt whose numbers or words cannot all be true. Examples: a word that must be used and also must not be used, or a word limit that is too small for the other rules in the same paragraph. It also throws away a "do not use" word that is in the topic. Example: "Do not use the word *honey*" in an essay on how bees make honey.
+  - **done when:** the tests for each rule pass.
+  - **outcome:**
 
 - [ ] **T17. Perfect-answer builder**
-  - Write code that writes a perfect essay for any prompt. It follows all 100 rules.
-  - If even this essay fails a check, the prompt is impossible.
-  - Done when: it builds a passing essay for 1,000 random test prompts, or it finds the impossible ones so T16 can fix them.
+  - **summary:** Write code that writes a perfect essay for any prompt. It follows all 100 rules. If even this essay fails a check, the prompt is impossible.
+  - **done when:** it builds a passing essay for 1,000 random test prompts, or it finds the impossible ones so T16 can fix them.
+  - **outcome:**
 
 ## Phase 5: Dataset
 
 - [ ] **T18. Prompt builder**
-  - Write the code that builds one prompt: the topic, the P1 to P10 rule, and 100 shuffled, numbered rules.
-  - It builds 3 kinds: Way 1 only, Way 2 only (10 rules for each paragraph), and mixed (50 Way 1 rules, and 50 Way 2 rules with 5 for each paragraph).
-  - Done when: it builds one prompt of each kind.
+  - **summary:** Write the code that builds one prompt: the topic, the P1 to P10 rule, and 100 shuffled, numbered rules. It builds 3 kinds: Way 1 only, Way 2 only (10 rules for each paragraph), and mixed (50 Way 1 rules, and 50 Way 2 rules with 5 for each paragraph).
+  - **done when:** it builds one prompt of each kind.
+  - **outcome:**
 
 - [ ] **T19. Build the 300 prompts**
-  - Build `datasets/benchmark.jsonl` with a fixed seed:
-    - Prompts 1 to 100: Way 1 only.
-    - Prompts 101 to 200: Way 2 only.
-    - Prompts 201 to 300: mixed.
-  - Each of the 100 topics appears once in each group.
-  - Done when: the perfect-answer test passes all 300, and a rerun gives the same file.
+  - **summary:** Build `datasets/benchmark.jsonl` with a fixed seed. Prompts 1 to 100: Way 1 only. Prompts 101 to 200: Way 2 only. Prompts 201 to 300: mixed. Each of the 100 topics appears once in each group.
+  - **done when:** the perfect-answer test passes all 300, and a rerun gives the same file.
+  - **outcome:**
 
 - [ ] **T20. Read the prompts by hand**
-  - Read 3 prompts from each group.
-  - Check that they are clear, fair and in good English.
-  - Done when: I approve them.
+  - **summary:** Read 3 prompts from each group. Check that they are clear, fair and in good English.
+  - **done when:** I approve them.
+  - **outcome:**
 
 ## Phase 6: Pilot run
 
 - [ ] **T21. Small test run**
-  - Send 6 prompts (2 from each group) to the smallest and the largest model.
-  - Check: answer length, cut-off answers, empty answers, the P1 to P10 marks, the cost and the time.
-  - Done when: I approve the settings for the full run.
+  - **summary:** Send 6 prompts (2 from each group) to the smallest and the largest model. Check: answer length, cut-off answers, empty answers, the P1 to P10 marks, the cost and the time.
+  - **done when:** I approve the settings for the full run.
+  - **outcome:**
 
 - [ ] **T22. Fix problems from the test run**
-  - Fix what T21 found. Example: raise the token limit, or fix the splitter for a new kind of P mark.
-  - Done when: the T21 prompts run again with no problems.
+  - **summary:** Fix what T21 found. Example: raise the token limit, or fix the splitter for a new kind of P mark.
+  - **done when:** the T21 prompts run again with no problems.
+  - **outcome:**
 
 ## Phase 7: Full run
 
 - [ ] **T23. Run all 7 models**
-  - Send all 300 prompts to all 7 models: 2,100 answers.
-  - Save the answers in `responses/`, one file for each model.
-  - The run can stop and resume without losing answers.
-  - Done when: every model has 300 answers.
+  - **summary:** Send all 300 prompts to all 7 models: 2,100 answers. Save the answers in `responses/`, one file for each model. The run can stop and resume without losing answers.
+  - **done when:** every model has 300 answers.
+  - **outcome:**
 
 - [ ] **T24. Cut-off and empty answers**
-  - Find every cut-off or empty answer.
-  - Ask again with a higher token limit. Replace the old answer, do not add a new line.
-  - Done when: each model file has exactly 300 answers, and none is cut off.
+  - **summary:** Find every cut-off or empty answer. Ask again with a higher token limit. Replace the old answer, do not add a new line.
+  - **done when:** each model file has exactly 300 answers, and none is cut off.
+  - **outcome:**
 
 ## Phase 8: Scoring and analysis
 
 - [ ] **T25. Score every instruction**
-  - Check every answer with the checkers. Write 1 row for each instruction: 2,100 answers × 100 = 210,000 rows in `scores/`.
-  - Done when: the row count is right, and a hand check of 2 answers agrees with the code.
+  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 2,100 answers × 100 = 210,000 rows in `scores/`.
+  - **done when:** the row count is right, and a hand check of 2 answers agrees with the code.
+  - **outcome:**
 
 - [ ] **T26. Structure report**
-  - Count how often each model breaks the P1 to P10 structure.
-  - Done when: the table is saved in `results/`.
+  - **summary:** Count how often each model breaks the P1 to P10 structure.
+  - **done when:** the table is saved in `results/`.
+  - **outcome:**
 
 - [ ] **T27. Main analyses**
-  - Give every share a 95% confidence interval, so a reader can tell a real difference from luck.
-  - Save each result as a CSV in `results/`:
+  - **summary:** Give every share a 95% confidence interval, so a reader can tell a real difference from luck. Save each result as a CSV in `results/`:
     1. Share of instructions followed, for each model.
     2. Way 1 against Way 2 against mixed.
     3. Share followed for each instruction type.
     4. Position: start, middle and end of the list of 100.
     5. Paragraph: P1 to P10.
     6. Model size: total size and active size.
-  - Done when: all 6 tables are saved, and their main numbers are written in `results/summary.md`.
+  - **done when:** all 6 tables are saved, and their main numbers are written in `results/summary.md`.
+  - **outcome:**
 
 - [ ] **T28. Figures**
-  - Draw a figure for each analysis in `figures/`.
-  - Done when: I approve the figures.
+  - **summary:** Draw a figure for each analysis in `figures/`.
+  - **done when:** I approve the figures.
+  - **outcome:**
 
 ## Phase 9: Write-up
 
 - [ ] **T29. Report**
-  - Write `report.md`: the design, the dataset, the run, the results and the limits.
-  - Check every number against the files in `results/`.
-  - Done when: I approve the report.
+  - **summary:** Write `report.md`: the design, the dataset, the run, the results and the limits. Check every number against the files in `results/`.
+  - **done when:** I approve the report.
+  - **outcome:**
 
 - [ ] **T30. README**
-  - Write `README.md`: what the benchmark is, the main result and how to run it.
-  - Done when: I approve the README.
+  - **summary:** Write `README.md`: what the benchmark is, the main result and how to run it.
+  - **done when:** I approve the README.
+  - **outcome:**
 
 - [ ] **T31. Release**
-  - Commit and push the dataset, code and results to GitHub.
-  - Done when: the files are on GitHub.
+  - **summary:** Commit and push the dataset, code and results to GitHub.
+  - **done when:** the files are on GitHub.
+  - **outcome:**
