@@ -60,7 +60,7 @@
   - Check 2: the answer is not cut off at 8,192 tokens. Record how many tokens it used.
   - Done when: both checks pass, or I approve a change to the P mark format or the token limit.
 
-- [ ] **T08. Number ranges**
+- [x] **T08. Number ranges**
   - For each type with a number, choose the range the code can pick from. Example: "fewer than {n} words", with n from 30 to 80.
   - Each range must not be too tight (impossible) or too loose (free).
   - Done when: I approve all ranges.
