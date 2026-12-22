@@ -65,7 +65,7 @@
   - Each range must not be too tight (impossible) or too loose (free).
   - Done when: I approve all ranges.
 
-- [ ] **T09. Mix of the Way 1 types**
+- [x] **T09. Mix of the Way 1 types**
   - Decide how many of the 4 Way 1 types go into one prompt. Example: 40 "use the word", 20 "use at least n times", 20 "do not use", 20 "letter fewer than n times".
   - Do the same for the 50 Way 1 rules in the mixed prompts.
   - Done when: I approve the mix, and it is written in `brainstorm.md`.

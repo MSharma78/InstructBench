@@ -42,3 +42,7 @@ END_PHRASES = [
     "now we know why",
     "this is worth knowing",
 ]
+
+# T09: how many of each way 1 type go into one prompt
+MIX_WAY1_ONLY = {"word_use": 60, "word_count": 20, "word_ban": 16, "letter_count": 4}
+MIX_MIXED = {"word_use": 30, "word_count": 10, "word_ban": 8, "letter_count": 2}

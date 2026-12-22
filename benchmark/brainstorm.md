@@ -67,6 +67,9 @@ Benchmark of 300 prompts with 100 instructions each.
 - Every prompt asks for an expository essay, for example "Write an essay that explains how bees make honey."
 - I use 100 topics. Each topic appears once in each group (Way 1, Way 2, mixed). So a difference between the groups does not come from the topic.
 - Way 1 words come from a fixed list of 800 common English nouns, with no double-letter words.
+- The mix of the Way 1 types:
+  - Way 1 only (prompts 1 to 100): 60 "use the word", 20 "use the word at least n times", 16 "do not use the word" and 4 "letter fewer than n times".
+  - Mixed (prompts 201 to 300): 30, 10, 8 and 2 of the same types, so 50 in total.
 - In Way 2, each paragraph gets exactly 10 rules (10 × 10 = 100).
 - Way 1 rules check the whole answer, including any text before P1 or after P10.
 - Word checks ignore upper and lower case. "RIVER" counts for "Use the word *river*".
