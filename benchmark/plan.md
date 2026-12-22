@@ -75,10 +75,10 @@ Each task has:
   - **done when:** all tests pass.
   - **outcome:** Wrote `paragraphs.py` with 1 function, `split(answer)`. It finds marks at the start of a line (`P3:`, `**P3:**`, `## P3:` or `p3:`) and cuts the text from each mark to the next. It returns the paragraphs as `{number: text}` and the list of missing numbers. If a number comes twice, it keeps the first. Text before P1 is in no paragraph. The 4 tests are at the bottom of `paragraphs.py`, under `if __name__ == "__main__":`, so `python paragraphs.py` runs them and an import does not. All 4 passed, and the result is pasted as comments at the end of the file. Also tried `split()` on the 2 real answers from T07: both gave P1 to P10 with nothing missing.
 
-- [ ] **T11. Way 1 checkers**
+- [x] **T11. Way 1 checkers**
   - **summary:** Write 4 checkers for the whole essay: word used, word used at least n times, word not used, and letter fewer than n times. They check the whole answer, including any text before P1 or after P10. Word checks ignore upper and lower case. "RIVER" counts for "Use the word *river*". Write 1 pass test and 1 fail test for each checker.
   - **done when:** all tests pass.
-  - **outcome:**
+  - **outcome:** Wrote `way1.py`: a helper `count_word()` that counts the exact word (case ignored, and "rivers" does not count for "river"), and the 4 checkers `word_use()`, `word_count()`, `word_ban()` and `letter_count()`. Each one returns True (pass) or False (fail). The 8 tests are at the bottom, and all use 1 short fake text. I ran `python way1.py`: all 8 passed, and I pasted the result at the end of the file. Note: an empty answer passes `word_ban`, so the scorer must fail every rule for an empty answer (T14).
 
 - [ ] **T12. Way 2 checkers, part 1 (12 types from IFEval ideas)**
   - **summary:** Write 12 checkers that check one paragraph: sentences, words, first word, placeholders, bullet points, highlights, end phrase, quotation marks, capital words, all capitals, all lowercase and no commas. Write 1 pass test and 1 fail test for each checker.
