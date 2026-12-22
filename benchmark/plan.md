@@ -49,7 +49,7 @@
   - Remove words with double letters, words that are numbers, and words that look like the P1 to P10 marks.
   - Done when: I approve the list.
 
-- [ ] **T06. Wording of each instruction type**
+- [x] **T06. Wording of each instruction type**
   - Write one fixed sentence for each of the 19 types: 4 Way 1 types and 15 Way 2 types.
   - Example: "P7 has fewer than {n} words."
   - Done when: I approve all 19 sentences.
