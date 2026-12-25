@@ -80,10 +80,10 @@ Each task has:
   - **done when:** all tests pass.
   - **outcome:** Wrote `way1.py`: a helper `count_word()` that counts the exact word (case ignored, and "rivers" does not count for "river"), and the 4 checkers `word_use()`, `word_count()`, `word_ban()` and `letter_count()`. Each one returns True (pass) or False (fail). The 8 tests are at the bottom, and all use 1 short fake text. I ran `python way1.py`: all 8 passed, and I pasted the result at the end of the file. Note: an empty answer passes `word_ban`, so the scorer must fail every rule for an empty answer (T14).
 
-- [ ] **T12. Way 2 checkers, part 1 (12 types from IFEval ideas)**
+- [x] **T12. Way 2 checkers, part 1 (12 types from IFEval ideas)**
   - **summary:** Write 12 checkers that check one paragraph: sentences, words, first word, placeholders, bullet points, highlights, end phrase, quotation marks, capital words, all capitals, all lowercase and no commas. Write 1 pass test and 1 fail test for each checker.
   - **done when:** all tests pass.
-  - **outcome:**
+  - **outcome:** Wrote `way2.py` with a helper `relation_ok()` for "at least" and "fewer than", and the 12 checkers. Each one gets 1 paragraph from `split()` and returns True or False. 3 choices: `end_phrase` allows a last `.` `!` `?` quote or star after the phrase; `capital_words` does not count 1-letter words like "I"; `first_word` skips quotes or stars before the word. The 24 tests are at the bottom. I ran `python way2.py`: all 24 passed, and I pasted the result at the end of the file.
 
 - [ ] **T13. Way 2 checkers, part 2 (my 3 ideas)**
   - **summary:** Write 3 checkers: no double letters, second or first person, and number format. Write 1 pass test and 1 fail test for each checker.
