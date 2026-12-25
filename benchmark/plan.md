@@ -85,10 +85,10 @@ Each task has:
   - **done when:** all tests pass.
   - **outcome:** Wrote `way2.py` with a helper `relation_ok()` for "at least" and "fewer than", and the 12 checkers. Each one gets 1 paragraph from `split()` and returns True or False. 3 choices: `end_phrase` allows a last `.` `!` `?` quote or star after the phrase; `capital_words` does not count 1-letter words like "I"; `first_word` skips quotes or stars before the word. The 24 tests are at the bottom. I ran `python way2.py`: all 24 passed, and I pasted the result at the end of the file.
 
-- [ ] **T13. Way 2 checkers, part 2 (my 3 ideas)**
+- [x] **T13. Way 2 checkers, part 2 (my 3 ideas)**
   - **summary:** Write 3 checkers: no double letters, second or first person, and number format. Write 1 pass test and 1 fail test for each checker.
   - **done when:** all tests pass.
-  - **outcome:**
+  - **outcome:** Added 4 functions to `way2.py`, because "person" has 2 versions: `no_double_letters()` (fails if any letter comes twice in a row), `first_person()` (needs "I" or "we", and no "you"), `second_person()` (needs "you", and none of "I", "me", "my", "we", "us" or "our") and `number_format()`. `number_format()` counts digits and the number words zero to nine. It fails on a digit below 10 (for example 3) or a number word for 10 and above (for example twelve). Added 8 tests. Ran `python way2.py`: all 32 tests passed (24 from T12 and 8 new), and the result is pasted at the end of the file. Note: "one" as a word, as in "one of them", counts as a number.
 
 - [ ] **T14. Edge cases**
   - **summary:** Test every checker on an empty answer, a cut-off answer and an answer with markdown.

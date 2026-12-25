@@ -1,4 +1,4 @@
-# T12
+# T12 and T13
 # way 2 checkers: each one reads ONE paragraph and returns True (pass) or False (fail)
 # the paragraph comes from split() in paragraphs.py, so its mark ("P3:") is already removed
 # a missing paragraph is handled by the scorer: all its rules fail
@@ -75,6 +75,43 @@ def no_commas(par):
     return "," not in par
 
 
+# T13: my 3 ideas
+
+def no_double_letters(par):
+    # "P10 has no words with double letters, such as book or apple."
+    return not re.search(r"([a-z])\1", par.lower())
+
+
+def first_person(par):
+    # 'P4 is written in the first person. Use "I" or "we", and do not use "you".'
+    p = par.lower()
+    return bool(re.search(r"\b(i|we)\b", p)) and not re.search(r"\byou\b", p)
+
+
+def second_person(par):
+    # 'P4 is written in the second person. Use "you", and do not use "I", "me", "my", "we", "us" or "our".'
+    p = par.lower()
+    return bool(re.search(r"\byou\b", p)) and not re.search(r"\b(i|me|my|we|us|our)\b", p)
+
+
+# number words below 10, and number words for 10 and above
+SMALL = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]
+BIG = ["ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+       "nineteen", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+       "hundred", "thousand", "million"]
+
+
+def number_format(par, n):
+    # "P6 has at least n numbers. Write numbers below 10 as words and numbers 10 and above as digits."
+    p = par.lower()
+    digits = re.findall(r"\b\d+\b", p)
+    small_words = re.findall(r"\b(" + "|".join(SMALL) + r")\b", p)
+    big_words = re.findall(r"\b(" + "|".join(BIG) + r")\b", p)
+    # wrong: a digit below 10 (for example 3), or a number word for 10 and above (for example twelve)
+    wrong = [d for d in digits if int(d) < 10] + big_words
+    return len(digits) + len(small_words) >= n and not wrong
+
+
 # tests. they run only with: python way2.py
 if __name__ == "__main__":
     # each checker: 1 pass test (True) and 1 fail test (False)
@@ -135,7 +172,27 @@ if __name__ == "__main__":
     assert no_commas("Yes, a comma.") is False
     print("no_commas passed")
 
-    print("all 24 tests passed")
+    # T13 tests
+    # "moon" has a double o
+    assert no_double_letters("The sun is hot.") is True
+    assert no_double_letters("The moon is bright.") is False
+    print("no_double_letters passed")
+
+    assert first_person("I think we can win.") is True
+    assert first_person("I think you can win.") is False
+    print("first_person passed")
+
+    assert second_person("You can see the sky.") is True
+    assert second_person("You and I can see the sky.") is False
+    print("second_person passed")
+
+    # pass: "three" (below 10, as a word) and "12" (10 and above, as digits)
+    # fail: "3" must be a word, and "twelve" must be digits
+    assert number_format("There are three cats and 12 dogs.", 2) is True
+    assert number_format("There are 3 cats and twelve dogs.", 2) is False
+    print("number_format passed")
+
+    print("all 32 tests passed")
 
 # result of the last run:
 # sentences passed
@@ -150,4 +207,9 @@ if __name__ == "__main__":
 # all_capitals passed
 # all_lowercase passed
 # no_commas passed
-# all 24 tests passed
+
+# no_double_letters passed
+# first_person passed
+# second_person passed
+# number_format passed
+# all 32 tests passed
