@@ -90,10 +90,10 @@ Each task has:
   - **done when:** all tests pass.
   - **outcome:** Added 4 functions to `way2.py`, because "person" has 2 versions: `no_double_letters()` (fails if any letter comes twice in a row), `first_person()` (needs "I" or "we", and no "you"), `second_person()` (needs "you", and none of "I", "me", "my", "we", "us" or "our") and `number_format()`. `number_format()` counts digits and the number words zero to nine. It fails on a digit below 10 (for example 3) or a number word for 10 and above (for example twelve). Added 8 tests. Ran `python way2.py`: all 32 tests passed (24 from T12 and 8 new), and the result is pasted at the end of the file. Note: "one" as a word, as in "one of them", counts as a number.
 
-- [ ] **T14. Edge cases**
+- [x] **T14. Edge cases**
   - **summary:** Test every checker on an empty answer, a cut-off answer and an answer with markdown.
   - **done when:** no checker crashes, and every result is pass or fail.
-  - **outcome:**
+  - **outcome:** Wrote `edge_cases.py`. It runs the splitter, the 4 Way 1 checkers and the 16 Way 2 checkers on 6 answers: no text (None), an empty text, an essay cut off in P6, an essay with markdown (headings, `**P2:**`, bold words, `*` bullets), and the 2 real answers from T07. I ran `python edge_cases.py`, and it saved `results/edge_cases.md`. Result: 0 problems. No checker crashed, and every result was True or False. The splitter found the right paragraphs: P1 to P6 in the cut-off answer, and P1 to P3 in the markdown answer, also with `## P1:` and `**P2:**`. 4 checkers pass on an empty text (free passes): `word_ban`, `letter_count`, `no_commas` and `no_double_letters`. So the scorer (T25) must fail every rule of an empty answer, and every Way 2 rule of a missing paragraph.
 
 ## Phase 4: Fairness
 
@@ -156,7 +156,7 @@ Each task has:
 ## Phase 8: Scoring and analysis
 
 - [ ] **T25. Score every instruction**
-  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 2,100 answers × 100 = 210,000 rows in `scores/`.
+  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 2,100 answers × 100 = 210,000 rows in `scores/`. An empty answer fails every rule, and a missing paragraph fails all its Way 2 rules, because 4 checkers pass on an empty text (T14).
   - **done when:** the row count is right, and a hand check of 2 answers agrees with the code.
   - **outcome:**
 
