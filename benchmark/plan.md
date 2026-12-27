@@ -12,8 +12,8 @@ Each task has:
 1. **Setup:** folders and settings.
 2. **Inputs:** topics, word list, instruction wording and number ranges.
 3. **Checkers:** code that checks each instruction as pass or fail.
-4. **Fairness:** clash rules and the perfect-answer test.
-5. **Dataset:** build the 300 prompts.
+4. **Fairness:** clash rules and the settings check.
+5. **Dataset:** prompt builder, perfect-answer test and the 300 prompts.
 6. **Pilot run:** check the models on a few prompts.
 7. **Full run:** 7 models × 300 prompts.
 8. **Scoring and analysis:** scores, tables and figures.
@@ -105,18 +105,18 @@ Each task has:
 - [x] **T16. Settings check**
   - **summary:** Write `ok()`. It throws away a prompt whose numbers or words cannot all be true. Examples: a word that must be used and also must not be used, or a word limit that is too small for the other rules in the same paragraph. It also throws away a "do not use" word that is in the topic. Example: "Do not use the word *honey*" in an essay on how bees make honey.
   - **done when:** the tests for each rule pass.
-  - **outcome:** Wrote `t16_allclashes.py` with `ok(topic, rules)`. It returns True, or False and the reason. It sets the rule format that T18 will use: 1 rule = 1 dictionary, for example `{"type": "words", "p": 3, "relation": "at least", "n": 80}`. 6 checks: (1) same word used and banned; (2) banned word in the topic; (3) a letter limit broken by the required words, first words and end phrases; (4) a banned word inside a first word or end phrase; (5) a first word or end phrase that breaks a person rule, for example "now we know why" in a second person paragraph (found in T15); (6) sentence and word numbers that need fewer than 3 or more than 40 words per sentence. Check 6 never triggers with the T08 ranges (worst case 25 words per sentence), so it is a safety net. 12 tests, written by hand: 1 pass and 1 fail for each check. Ran `python t16_allclashes.py`: all 12 passed, and the result is pasted at the end of the file.
-
-- [ ] **T17. Perfect-answer builder**
-  - **summary:** Write code that writes a perfect essay for any prompt. It follows all 100 rules. If even this essay fails a check, the prompt is impossible.
-  - **done when:** it builds a passing essay for 1,000 random test prompts, or it finds the impossible ones so T16 can fix them.
-  - **outcome:**
+  - **outcome:** Wrote `t16_allclashes.py` with `ok(topic, rules)`. It returns True, or False and the reason. It sets the rule format that T17 will use: 1 rule = 1 dictionary, for example `{"type": "words", "p": 3, "relation": "at least", "n": 80}`. 6 checks: (1) same word used and banned; (2) banned word in the topic; (3) a letter limit broken by the required words, first words and end phrases; (4) a banned word inside a first word or end phrase; (5) a first word or end phrase that breaks a person rule, for example "now we know why" in a second person paragraph (found in T15); (6) sentence and word numbers that need fewer than 3 or more than 40 words per sentence. Check 6 never triggers with the T08 ranges (worst case 25 words per sentence), so it is a safety net. 12 tests, written by hand: 1 pass and 1 fail for each check. Ran `python t16_allclashes.py`: all 12 passed, and the result is pasted at the end of the file.
 
 ## Phase 5: Dataset
 
-- [ ] **T18. Prompt builder**
+- [x] **T17. Prompt builder**
   - **summary:** Write the code that builds one prompt: the topic, the P1 to P10 rule, and 100 shuffled, numbered rules. It builds 3 kinds: Way 1 only, Way 2 only (10 rules for each paragraph), and mixed (50 Way 1 rules, and 50 Way 2 rules with 5 for each paragraph).
   - **done when:** it builds one prompt of each kind.
+  - **outcome:** T17 and T18 were swapped, because the perfect-answer test needs prompts to test. Wrote `t17_builder.py` with `build(key, kind, topic, rng)`. It picks the rules (Way 1: 96 different words from `t05_words.py` and the letters; Way 2: types for each paragraph that do not clash in `t15_clash.py`, with "person" as 1 type that becomes first or second person), fills in the values from `t08_ranges.py`, checks the prompt with `ok()` from T16 and makes it again if it fails, then shuffles and numbers the 100 rules. It returns the prompt text and the rules in the same order, for the position study. The test at the bottom builds 1 prompt of each kind with `random.Random(0)` and checks the counts. I ran `python t17_builder.py`: way1 = 100 Way 1 rules; way2 = 10 rules for each paragraph; mixed = 50 Way 1 rules and 5 Way 2 rules for each paragraph. A second run gave the same prompts. The 3 prompts are in `results/t17_sample_prompts.md`, and I read and approved them. The result is pasted at the end of the file.
+
+- [ ] **T18. Perfect-answer builder**
+  - **summary:** Write code that writes a perfect essay for any prompt. It follows all 100 rules. If even this essay fails a check, the prompt is impossible.
+  - **done when:** it builds a passing essay for 1,000 random test prompts made by the T17 builder, or it finds the impossible ones so T16 can fix them.
   - **outcome:**
 
 - [ ] **T19. Build the 300 prompts**

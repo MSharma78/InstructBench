@@ -1,6 +1,6 @@
 # T06
 # the fixed sentence for each instruction type
-# {...} parts are filled in by the prompt builder (T18). their number ranges are T08
+# {...} parts are filled in by the prompt builder (T17). their number ranges are T08
 
 # the start of every prompt. it is not one of the 100 rules
 FRAME = (
