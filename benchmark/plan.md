@@ -102,10 +102,10 @@ Each task has:
   - **done when:** I approve the list.
   - **outcome:** Wrote `t15_clash.py`. All 16 Way 2 types were looked at in pairs (120 pairs). Every pair and its reason is in `results/t15_pairs.md`: 4 clash, 2 can clash only with some words or numbers (sentences + words, and end_phrase + second_person, because the phrase "now we know why" has "we"), and 114 do not clash. The 4 that clash: all_capitals + all_lowercase, all_lowercase + capital_words, first_person + second_person, and quotes + bullets. `clashes(a, b)` returns True for these pairs, and also when a and b are the same type. Not clashes: quotes + first_word and quotes + end_phrase, because the checkers in `way2.py` skip the quote marks. Clashes that depend on words or numbers are left for T16. 
 
-- [ ] **T16. Settings check**
+- [x] **T16. Settings check**
   - **summary:** Write `ok()`. It throws away a prompt whose numbers or words cannot all be true. Examples: a word that must be used and also must not be used, or a word limit that is too small for the other rules in the same paragraph. It also throws away a "do not use" word that is in the topic. Example: "Do not use the word *honey*" in an essay on how bees make honey.
   - **done when:** the tests for each rule pass.
-  - **outcome:**
+  - **outcome:** Wrote `t16_allclashes.py` with `ok(topic, rules)`. It returns True, or False and the reason. It sets the rule format that T18 will use: 1 rule = 1 dictionary, for example `{"type": "words", "p": 3, "relation": "at least", "n": 80}`. 6 checks: (1) same word used and banned; (2) banned word in the topic; (3) a letter limit broken by the required words, first words and end phrases; (4) a banned word inside a first word or end phrase; (5) a first word or end phrase that breaks a person rule, for example "now we know why" in a second person paragraph (found in T15); (6) sentence and word numbers that need fewer than 3 or more than 40 words per sentence. Check 6 never triggers with the T08 ranges (worst case 25 words per sentence), so it is a safety net. 12 tests, written by hand: 1 pass and 1 fail for each check. Ran `python t16_allclashes.py`: all 12 passed, and the result is pasted at the end of the file.
 
 - [ ] **T17. Perfect-answer builder**
   - **summary:** Write code that writes a perfect essay for any prompt. It follows all 100 rules. If even this essay fails a check, the prompt is impossible.
