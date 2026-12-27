@@ -1,6 +1,6 @@
 # T14: Edge cases
 
-Made by `python edge_cases.py`.
+Made by `python t14_edge_cases.py`.
 
 ## Splitter
 

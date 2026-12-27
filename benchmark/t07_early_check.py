@@ -7,11 +7,11 @@ import json
 import random
 import re
 
-from caller import ask
-from config import RESULTS_DIR
-from topics import TOPICS
-from wording import FRAME, WAY1, WAY2
-from words import WORDS
+from t02_caller import ask
+from t01_config import RESULTS_DIR
+from t04_topics import TOPICS
+from t06_wording import FRAME, WAY1, WAY2
+from t05_words import WORDS
 
 random.seed(0)
 
@@ -45,7 +45,7 @@ random.shuffle(rules)
 prompt = FRAME.format(topic=TOPICS[0]) + "\n" + "\n".join(f"{i}. {r}" for i, r in enumerate(rules, 1))
 
 # part 4 - send it to the smallest and the largest model, and check the answer
-with open(RESULTS_DIR / "early_check.jsonl", "w", encoding="utf-8") as f:
+with open(RESULTS_DIR / "t07_early_check.jsonl", "w", encoding="utf-8") as f:
     for model_id in ["qwen/qwen3.5-9b", "nvidia/nemotron-3-ultra-550b-a55b"]:
         r = ask(model_id, prompt)
         r["prompt"] = prompt

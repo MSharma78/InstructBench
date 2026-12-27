@@ -31,7 +31,7 @@ def letter_count(answer, letter, n):
     return (answer or "").lower().count(letter) < n
 
 
-# tests. they run only with: python way1.py
+# tests. they run only with: python t11_way1.py
 if __name__ == "__main__":
     text = "P1: The RIVER runs past the garden. A garden is green.\nP2: Rivers flow. The garden is big."
 

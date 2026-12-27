@@ -1,13 +1,13 @@
 # T03
 # model check: can each model turn thinking off?
 # sends 1 short question 3 times to each model, with 3 thinking settings
-# saves every answer in results/model_check.jsonl
-# (open weights, sizes and prices are in results/models.md)
+# saves every answer in results/t03_model_check.jsonl
+# (open weights, sizes and prices are in results/t03_models.md)
 
 import json
 
-from caller import ask
-from config import MODELS, RESULTS_DIR
+from t02_caller import ask
+from t01_config import MODELS, RESULTS_DIR
 
 QUESTION = "A farmer has 17 sheep. All but 9 run away. How many are left? Answer with the number only."
 
@@ -18,7 +18,7 @@ SETTINGS = {
     "effort_none": {"effort": "none"},
 }
 
-with open(RESULTS_DIR / "model_check.jsonl", "w", encoding="utf-8") as f:
+with open(RESULTS_DIR / "t03_model_check.jsonl", "w", encoding="utf-8") as f:
     for model in MODELS:
         for name, reasoning in SETTINGS.items():
             # 3000 tokens is enough for this question

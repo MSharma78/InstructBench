@@ -1,6 +1,6 @@
 # T12 and T13
 # way 2 checkers: each one reads ONE paragraph and returns True (pass) or False (fail)
-# the paragraph comes from split() in paragraphs.py, so its mark ("P3:") is already removed
+# the paragraph comes from split() in t10_paragraphs.py, so its mark ("P3:") is already removed
 # a missing paragraph is handled by the scorer: all its rules fail
 
 import re
@@ -112,7 +112,7 @@ def number_format(par, n):
     return len(digits) + len(small_words) >= n and not wrong
 
 
-# tests. they run only with: python way2.py
+# tests. they run only with: python t12_way2.py
 if __name__ == "__main__":
     # each checker: 1 pass test (True) and 1 fail test (False)
 

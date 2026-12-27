@@ -26,7 +26,7 @@ def split(answer):
     return paragraphs, missing
 
 
-# tests. they run only with: python paragraphs.py
+# tests. they run only with: python t10_paragraphs.py
 # (when another file imports split(), the tests do not run)
 if __name__ == "__main__":
 

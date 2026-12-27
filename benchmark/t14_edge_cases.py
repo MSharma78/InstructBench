@@ -1,15 +1,15 @@
 # T14
 # edge cases: runs every checker on unusual answers
 # checks 2 things: no checker crashes, and every result is True or False
-# saves the results in results/edge_cases.md
-# run: python edge_cases.py
+# saves the results in results/t14_edge_cases.md
+# run: python t14_edge_cases.py
 
 import json
 
-import way1
-import way2
-from config import RESULTS_DIR
-from paragraphs import split
+import t11_way1 as way1
+import t12_way2 as way2
+from t01_config import RESULTS_DIR
+from t10_paragraphs import split
 
 # part 1 - the unusual answers
 
@@ -40,7 +40,7 @@ markdown = (
 ANSWERS = {"none": none_answer, "empty": empty, "cut_off": cut_off, "markdown": markdown}
 
 # the 2 real answers from T07 (less tidy than ours)
-with open(RESULTS_DIR / "early_check.jsonl", encoding="utf-8") as f:
+with open(RESULTS_DIR / "t07_early_check.jsonl", encoding="utf-8") as f:
     for i, line in enumerate(f, 1):
         ANSWERS[f"real_{i}"] = json.loads(line)["response"]
 
@@ -88,7 +88,7 @@ def run(checker, text, args):
 
 # part 3 - run everything and write the results
 
-lines = ["# T14: Edge cases", "", "Made by `python edge_cases.py`.", ""]
+lines = ["# T14: Edge cases", "", "Made by `python t14_edge_cases.py`.", ""]
 problems = []
 
 # how the splitter sees each answer
@@ -146,6 +146,6 @@ lines += ["", "## Free passes", "",
           "", "## Problems", ""]
 lines += [f"- {p}" for p in problems] or ["None. No checker crashed, and every result was True or False."]
 
-with open(RESULTS_DIR / "edge_cases.md", "w", encoding="utf-8") as f:
+with open(RESULTS_DIR / "t14_edge_cases.md", "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
-print(f"saved results/edge_cases.md. problems: {len(problems)}")
+print(f"saved results/t14_edge_cases.md. problems: {len(problems)}")

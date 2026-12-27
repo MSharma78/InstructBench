@@ -16,7 +16,7 @@
 
 import re
 
-# words that first person and second person forbid (same lists as way2.py)
+# words that first person and second person forbid (same lists as t12_way2.py)
 NOT_IN_FIRST = {"you"}
 NOT_IN_SECOND = {"i", "me", "my", "we", "us", "our"}
 

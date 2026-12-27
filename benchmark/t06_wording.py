@@ -9,7 +9,7 @@ FRAME = (
     "Follow all of these rules:"
 )
 
-# way 1: the rule is for the whole essay. {word} comes from words.py
+# way 1: the rule is for the whole essay. {word} comes from t05_words.py
 WAY1 = {
     "word_use": 'Use the exact word "{word}" at least once.',
     "word_count": 'Use the exact word "{word}" at least {n} times.',

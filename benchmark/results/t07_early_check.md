@@ -1,7 +1,7 @@
 # T07: Early check
 
 1 rough mixed prompt (50 Way 1 + 50 Way 2 rules, 5 for each paragraph) on topic 1, "how rainbows form".
-The prompt and both answers are in `early_check.jsonl`.
+The prompt and both answers are in `t07_early_check.jsonl`.
 
 | Model | Label | Answer tokens | P marks found | Cost |
 |---|---|---|---|---|

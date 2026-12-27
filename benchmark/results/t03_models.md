@@ -22,7 +22,7 @@ All 7 models passed. None needs a change to the plan.
 ## Thinking test
 
 Question: "A farmer has 17 sheep. All but 9 run away. How many are left? Answer with the number only."
-Each model got it 3 times. All 21 answers were "9". Every answer is in `model_check.jsonl`.
+Each model got it 3 times. All 21 answers were "9". Every answer is in `t03_model_check.jsonl`.
 
 | Model | Thinking tokens: default | `{"enabled": False}` | `{"effort": "none"}` |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Each model got it 3 times. All 21 answers were "9". Every answer is in `model_ch
 | Nemotron 3 Ultra | 61 | 0 | 0 |
 
 - 6 of 7 models think by default. So the run must always send the thinking-off setting.
-- `{"enabled": False}` turns thinking off for all 7. It is now `REASONING` in `config.py`, and `ask()` in `caller.py` uses it by default.
+- `{"enabled": False}` turns thinking off for all 7. It is now `REASONING` in `t01_config.py`, and `ask()` in `t02_caller.py` uses it by default.
 - No model needs the "keep thinking on" rule.
 
 ## Availability

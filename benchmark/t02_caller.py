@@ -8,7 +8,7 @@ import time
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from config import MAX_TOKENS, REASONING, TEMPERATURE
+from t01_config import MAX_TOKENS, REASONING, TEMPERATURE
 
 # loads the api key from .env
 load_dotenv()
@@ -73,6 +73,6 @@ def ask(model_id, prompt, max_tokens=MAX_TOKENS, reasoning=REASONING):
     return record
 
 
-# test: python caller.py
+# test: python t02_caller.py
 if __name__ == "__main__":
     print(ask("qwen/qwen3.5-9b", "Name 3 colours. Answer in one line."))

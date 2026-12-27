@@ -2,7 +2,7 @@
 # way 2 clash list: types that cannot be in the same paragraph
 # only type clashes. clashes that depend on words or numbers are in t16_allclashes.py
 
-# not clashes, because of choices in way2.py:
+# not clashes, because of choices in t12_way2.py:
 #   quotes + first_word   first_word skips the opening quote
 #   quotes + end_phrase   end_phrase allows the closing quote
 

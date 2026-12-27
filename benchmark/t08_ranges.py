@@ -1,5 +1,5 @@
 # T08
-# the values the prompt builder can pick for the {...} parts in wording.py
+# the values the prompt builder can pick for the {...} parts in t06_wording.py
 # (low, high) = pick a whole number from low to high, both included
 
 # way 1
