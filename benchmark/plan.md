@@ -97,10 +97,10 @@ Each task has:
 
 ## Phase 4: Fairness
 
-- [ ] **T15. Clash list**
+- [x] **T15. Clash list**
   - **summary:** List the Way 2 types that cannot be in the same paragraph. Example: "all capitals" and "all lowercase".
   - **done when:** I approve the list.
-  - **outcome:**
+  - **outcome:** Wrote `t15_clash.py`. All 16 Way 2 types were looked at in pairs (120 pairs). 4 pairs clash: all_capitals + all_lowercase, all_lowercase + capital_words, first_person + second_person, and quotes + bullets. `clashes(a, b)` returns True for these pairs, and also when a and b are the same type. Not clashes: quotes + first_word and quotes + end_phrase, because the checkers in `way2.py` skip the quote marks. Clashes that depend on words or numbers are left for T16. From this task on, new files start with their task number. I approved the list.
 
 - [ ] **T16. Settings check**
   - **summary:** Write `ok()`. It throws away a prompt whose numbers or words cannot all be true. Examples: a word that must be used and also must not be used, or a word limit that is too small for the other rules in the same paragraph. It also throws away a "do not use" word that is in the topic. Example: "Do not use the word *honey*" in an essay on how bees make honey.
