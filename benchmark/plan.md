@@ -119,10 +119,10 @@ Each task has:
   - **done when:** it builds a passing essay for 1,000 random test prompts made by the T17 builder, or it finds the impossible ones so T16 can fix them.
   - **outcome:** Wrote `t18_perfect.py`. `check_rule(rule, answer)` grades 1 rule with the checkers. An empty answer or a missing paragraph fails (T14). T25 can reuse it. `perfect(prompt)` writes the essay in simple, readable sentences (agreed with me, so reviewers can follow it), from fixed text pieces, for example "this part is about a few things". A safety check makes sure no piece has double letters, j/q/x/z, a word from the word list or a pronoun. It caught 2 of my own mistakes on the first runs: "all" (double l) and "can" (in the word list). I fixed them. I ran `python t18_perfect.py` on 1,000 test prompts (`random.Random(1)`): all 1,000 passed all 100 rules (way1 334, way2 333, mixed 333), 0 failed rules, in about 4 seconds. So T15 and T16 left no impossible prompt. Files: `results/t18_perfect.md` (summary and 3 sample essays with a table of all 100 rules) and `results/t18_test_prompts.jsonl` (all 1,000 prompts, rules, essays and results, 12.6 MB). The result is pasted at the end of the file.
 
-- [ ] **T19. Build the 300 prompts**
+- [x] **T19. Build the 300 prompts**
   - **summary:** Build `datasets/benchmark.jsonl` with a fixed seed. Prompts 1 to 100: Way 1 only. Prompts 101 to 200: Way 2 only. Prompts 201 to 300: mixed. Each of the 100 topics appears once in each group.
   - **done when:** the perfect-answer test passes all 300, and a rerun gives the same file.
-  - **outcome:**
+  - **outcome:** Wrote `t19_dataset.py`. `make_all()` builds the 300 prompts in order with the T17 builder and 1 random generator, `random.Random(SEED)` with `SEED = 0`. Topic n is in prompts n, 100 + n and 200 + n. Keys are 1 to 300. I ran `python t19_dataset.py` (about 2 seconds) and it saved `datasets/benchmark.jsonl` (300 lines, 3.0 MB). All 3 checks passed: the perfect-answer test passed 300 of 300 prompts, with 0 failed rules; a second build in memory gave exactly the same prompts; and the counts were way1 100, way2 100 and mixed 100, with every topic once in each group. Summary in `results/t19_dataset.md`. The result is pasted at the end of the file.
 
 - [ ] **T20. Read the prompts by hand**
   - **summary:** Read 3 prompts from each group. Check that they are clear, fair and in good English.
