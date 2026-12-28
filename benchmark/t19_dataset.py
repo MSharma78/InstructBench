@@ -11,7 +11,7 @@
 import json
 import random
 
-from t01_config import DATASETS_DIR, RESULTS_DIR, SEED
+from t01_config import DATASETS_DIR, SEED
 from t04_topics import TOPICS
 from t17_builder import build
 from t18_perfect import check_rule, perfect
@@ -57,22 +57,8 @@ if __name__ == "__main__":
     print(f"way1 = {kinds.count('way1')}, way2 = {kinds.count('way2')}, mixed = {kinds.count('mixed')}, "
           f"every topic once in each group: {topics_ok}")
 
-    # summary for the record
-    with open(RESULTS_DIR / "t19_dataset.md", "w", encoding="utf-8") as f:
-        f.write("\n".join([
-            "# T19: The 300 prompts", "",
-            "Made by `python t19_dataset.py`. The prompts are in `datasets/benchmark.jsonl`.", "",
-            f"- Prompts: {len(prompts)} (way1 {kinds.count('way1')}, way2 {kinds.count('way2')}, mixed {kinds.count('mixed')})",
-            f"- Every topic once in each group: {topics_ok}",
-            f"- Seed: {SEED}",
-            f"- Perfect-answer test: {passed} of {len(prompts)} prompts passed, {len(failed)} failed rules",
-            f"- Rerun gives the same prompts: {same}",
-        ]) + "\n")
-    print("saved results/t19_dataset.md")
-
 # result of the last run:
 # saved datasets/benchmark.jsonl: 300 prompts
 # perfect-answer test: 300 of 300 prompts passed, 0 failed rules
 # rerun gives the same prompts: True
 # way1 = 100, way2 = 100, mixed = 100, every topic once in each group: True
-# saved results/t19_dataset.md

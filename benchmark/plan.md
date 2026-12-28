@@ -122,12 +122,12 @@ Each task has:
 - [x] **T19. Build the 300 prompts**
   - **summary:** Build `datasets/benchmark.jsonl` with a fixed seed. Prompts 1 to 100: Way 1 only. Prompts 101 to 200: Way 2 only. Prompts 201 to 300: mixed. Each of the 100 topics appears once in each group.
   - **done when:** the perfect-answer test passes all 300, and a rerun gives the same file.
-  - **outcome:** Wrote `t19_dataset.py`. `make_all()` builds the 300 prompts in order with the T17 builder and 1 random generator, `random.Random(SEED)` with `SEED = 0`. Topic n is in prompts n, 100 + n and 200 + n. Keys are 1 to 300. I ran `python t19_dataset.py` (about 2 seconds) and it saved `datasets/benchmark.jsonl` (300 lines, 3.0 MB). All 3 checks passed: the perfect-answer test passed 300 of 300 prompts, with 0 failed rules; a second build in memory gave exactly the same prompts; and the counts were way1 100, way2 100 and mixed 100, with every topic once in each group. Summary in `results/t19_dataset.md`. The result is pasted at the end of the file.
+  - **outcome:** Wrote `t19_dataset.py`. `make_all()` builds the 300 prompts in order with the T17 builder and 1 random generator, `random.Random(SEED)` with `SEED = 0`. Topic n is in prompts n, 100 + n and 200 + n. Keys are 1 to 300. I ran `python t19_dataset.py` (about 2 seconds) and it saved `datasets/benchmark.jsonl` (300 lines, 3.0 MB). All 3 checks passed: the perfect-answer test passed 300 of 300 prompts, with 0 failed rules; a second build in memory gave exactly the same prompts; and the counts were way1 100, way2 100 and mixed 100, with every topic once in each group. The summary prints in the terminal only, and the result is pasted at the end of the file.
 
-- [ ] **T20. Read the prompts by hand**
+- [x] **T20. Read the prompts by hand**
   - **summary:** Read 3 prompts from each group. Check that they are clear, fair and in good English.
   - **done when:** I approve them.
-  - **outcome:**
+  - **outcome:** I read the prompts, including prompt 1 in full, and approved all 300. Claude also checked `datasets/benchmark.jsonl` with a separate one-time script (not saved in the project): for every prompt, the kind, topic, key, 100 rules, the prompt text against the rule list, the Way 1 mix, no repeated words or letters, the Way 2 count for each paragraph, no type twice and no clash in a paragraph, every number inside its T08 range, and `ok()`. Result: 0 problems. Note: the types are not equally common, because a type with clashes is skipped more often (for example 569 "all lowercase" rules and 833 "all capitals" rules). Every type has over 500 rules.
 
 ## Phase 6: Pilot run
 
