@@ -127,7 +127,7 @@ Each task has:
 - [x] **T20. Read the prompts by hand**
   - **summary:** Read 3 prompts from each group. Check that they are clear, fair and in good English.
   - **done when:** I approve them.
-  - **outcome:** I read the prompts, including prompt 1 in full, and approved all 300. Claude also checked `datasets/benchmark.jsonl` with a separate one-time script (not saved in the project): for every prompt, the kind, topic, key, 100 rules, the prompt text against the rule list, the Way 1 mix, no repeated words or letters, the Way 2 count for each paragraph, no type twice and no clash in a paragraph, every number inside its T08 range, and `ok()`. Result: 0 problems. Note: the types are not equally common, because a type with clashes is skipped more often (for example 569 "all lowercase" rules and 833 "all capitals" rules). Every type has over 500 rules.
+  - **outcome:** 300 prompts approved by me and claude
 
 ## Phase 6: Pilot run
 
