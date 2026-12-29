@@ -81,3 +81,28 @@ All cut-offs count as failures and are scored as written.
   - 43 ok answers have one or more P marks missing. For 122B, it was 29.
   - 89 ok answers are very short, under 500 tokens. For 122B, it was 32.
   - The bigger Qwen models stop on their own almost every time, but they skip P marks more often.
+
+## Nemotron 3 Nano
+
+- **Not run.** OpenRouter says: "nvidia/nemotron-3-nano-30b-a3b is no longer available on OpenRouter: no provider serves this model anymore."
+- It worked in T03. Providers dropped it after that.
+- Prompt 1 failed 8 times, and I stopped the run. Cost $0.
+- `responses/nemotron_3_nano.jsonl` has 1 line: prompt 1 as api_error. It is not committed.
+- Left for now. Decide after the other models: drop it, or use a new small Nemotron model in its place.
+
+## Nemotron 3 Super
+
+- **Answers:** 300 of 300. No key is missing or repeated.
+- **Labels:** 276 ok, 24 cut off, 0 empty, 0 errors.
+- **Cut-offs by kind:** way1 5, way2 4, mixed 15.
+- **The 24 cut-offs:**
+  - 13 are exact loops.
+  - 11 are not exact loops.
+  - 14 reached P10 before the cut.
+- **Thinking:** 0 answers used thinking tokens.
+- **Cost:** $0.24.
+- **Time:** 46 minutes.
+- **Provider:** DeepInfra served all 300 answers.
+- **Missing P marks:**
+  - 7 ok answers have one or more P marks missing. This is fewer than the big Qwen models (29 and 43).
+  - 41 ok answers are very short, under 500 tokens.
