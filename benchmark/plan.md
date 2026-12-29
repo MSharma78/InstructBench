@@ -152,8 +152,8 @@ Each task has:
   - **outcome:**
 
 - [ ] **T24. Cut-off and empty answers**
-  - **summary:** Find every cut-off or empty answer. Ask again with a higher token limit. Replace the old answer, do not add a new line. A cut-off answer that is a loop (T21) is kept as it is, and it is not asked again.
-  - **done when:** each model file has exactly 300 answers, and no answer is cut off unless it is a loop.
+  - **summary:** Find every cut-off or empty answer. Ask again with a higher token limit. Replace the old answer, do not add a new line. A cut-off answer that is a loop (T21) is kept as it is, and it is not asked again. Decided after the Qwen 3.5 9B run (T23): every answer that hits the 8,192-token limit is kept and scored as written, as a failure. In that run, all 112 cut-off answers were stuck: 82 loops, the rest runaway lists (for example counting "14900 14910 14920...") or restarts. Prompt 98 wrote a full essay, then "Let's try again", and then got stuck. A normal answer to these prompts never needs 8,192 tokens (about 6,000 words).
+  - **done when:** each model file has exactly 300 answers, and every cut-off answer is a stuck answer that is kept as written.
   - **outcome:**
 
 ## Phase 8: Scoring and analysis
@@ -187,7 +187,7 @@ Each task has:
 ## Phase 9: Write-up
 
 - [ ] **T29. Report**
-  - **summary:** Write `report.md`: the design, the dataset, the run, the results and the limits. Check every number against the files in `results/`.
+  - **summary:** Write `report.md`: the design, the dataset, the run, the results and the limits. Check every number against the files in `results/`. One limit to include: a model can write notes inside its answer, for example a list of the required and forbidden words (Qwen 3.5 9B, prompt 98). Way 1 checks the whole answer, so such a list passes "use the word X" and fails "do not use the word X".
   - **done when:** I approve the report.
   - **outcome:**
 
