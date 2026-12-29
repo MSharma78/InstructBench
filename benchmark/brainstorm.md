@@ -82,7 +82,7 @@ Benchmark of 300 prompts with 100 instructions each.
 - I test 7 models from 2 families:
   - Qwen 3.5: `qwen/qwen3.5-9b`, `qwen/qwen3.5-27b`, `qwen/qwen3.5-122b-a10b`, `qwen/qwen3.5-397b-a17b`
   - Nemotron 3: `nvidia/nemotron-3-nano-30b-a3b`, `nvidia/nemotron-3-super-120b-a12b`, `nvidia/nemotron-3-ultra-550b-a55b`
-- Settings: temperature 0, thinking off, 1 answer for each prompt. The token limit starts at 8,192. If any answer is cut off, I raise the limit and ask again. No cut-off answers stay in the final data.
+- Settings: temperature 0, thinking off, 1 answer for each prompt. The token limit starts at 8,192. If any answer is cut off, I raise the limit and ask again. No cut-off answers stay in the final data, except loops: an answer that repeats the same words until the limit is a real failure, and I keep it as it is.
 - If a model cannot turn thinking off, I keep it with thinking on. The report marks it, because thinking can raise its score apart from its size.
 - I do not fix an OpenRouter provider. OpenRouter chooses it, and I save the provider name with each answer.
 - The cost limit is $20. The run stops if it reaches this limit. The estimate is about $8.
