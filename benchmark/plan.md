@@ -136,13 +136,13 @@ Each task has:
   - **done when:** I approve the settings for the full run.
   - **outcome:** Wrote `t21_test_run.py`. It sent prompts 1, 2, 101, 102, 201 and 202 to Qwen 3.5 9B and Nemotron 3 Ultra (12 calls). Every answer is in `results/t21_test_run.jsonl`. I ran `python t21_test_run.py`: 12 of 12 answered, with 0 empty answers and 0 API errors, in 91 seconds, for $0.017. 2 problems: (1) P marks: Nemotron put a quote before the mark 4 times, for example `"P3:`, so the splitter missed those paragraphs. Once, P1 had no mark at all. (2) Loops: 3 of the 6 Qwen 9B answers repeated the same words until the 8,192-token limit, for example "a panther and a panther and a panther". The longest normal answer used 1,993 tokens. My decisions (written in T22, T24 and T26): accept a quote before the mark; strict, so text with no mark is a missing paragraph; keep loops as real failures. I approved the settings for the full run: temperature 0, thinking off, token limit 8,192. The result is pasted at the end of the file.
 
-- [ ] **T22. Fix problems from the test run**
+- [x] **T22. Fix problems from the test run**
   - **summary:** Fix what T21 found. Example: raise the token limit, or fix the splitter for a new kind of P mark. Decided after T21:
     - The splitter accepts a quote before the mark, for example `"P3:`, and moves the quote into the paragraph. So the quotes rule is checked fairly.
     - Strict: text with no mark, for example before P2, does not count as P1. That paragraph is missing, and all its rules fail.
     - Loops are kept: an answer that repeats the same words until the token limit is a real failure. It is scored as it is. A higher limit does not help, because temperature 0 gives the same loop again.
   - **done when:** the T21 prompts run again with no problems.
-  - **outcome:**
+  - **outcome:** Changed `t10_paragraphs.py` (I wrote the first part, Claude finished it): `MARK` now also accepts 1 quote before the mark, for example `"P3:`, and saves it as group 1. The number is now group 2. `split()` puts the quote back at the start of the paragraph, so `"P3: I SEE IT."` becomes `"I SEE IT."`. Added test 5 for this. `python t10_paragraphs.py`: all 5 tests passed. `t14_edge_cases.py` (0 problems) and `t18_perfect.py` (1,000 of 1,000 passed) still pass. Instead of paying for the T21 calls again, the 12 saved T21 answers were scored again with the new splitter, which costs nothing. The new scores are in lines 14 to 25 of `results/t21_test_run.jsonl`, after the 12 answers, so the old and new scores can be compared. Only Nemotron's prompts 201 and 202 changed. Prompt 201: missing paragraphs went from P1, P3, P5 and P6 to P1 and P5, and rules followed from 68 to 78. Prompt 202: missing went from P1, P2, P4, P6, P8 and P9 to P4, P6, P8 and P9, and rules followed from 28 to 34. The paragraphs still missing truly have no mark, for example P4 of prompt 202 starts with "first magnets create fields...". So they stay missing, as decided (strict). Loops need no code change: they are kept as they are.
 
 ## Phase 7: Full run
 
