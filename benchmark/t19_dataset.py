@@ -6,7 +6,6 @@
 # topic 1 is in prompts 1, 101 and 201, topic 2 in prompts 2, 102 and 202, and so on
 # fixed seed (SEED in t01_config.py), so a rerun gives the same file
 # then 2 checks: the perfect-answer test (t18) passes all 300, and a rerun gives the same prompts
-# run: python t19_dataset.py
 
 import json
 import random
