@@ -63,3 +63,21 @@ All cut-offs count as failures and are scored as written.
   - Example: prompt 300 is 307 tokens of 10 short paragraphs with no P1 to P10 marks.
   - These answers will score low in T25 because the marks are missing, not because of the token limit.
   - To do: count missing P marks for all models in T24 or T26.
+
+## Qwen 3.5 397B
+
+- **Answers:** 300 of 300. No key is missing or repeated.
+- **Labels:** 296 ok, 4 cut off, 0 empty, 0 errors.
+- **Cut-offs by kind:** way1 0, way2 0, mixed 4.
+- **The 4 cut-offs:**
+  - 1 is an exact loop.
+  - 3 are not exact loops.
+  - 1 reached P10 before the cut.
+- **Thinking:** 0 answers used thinking tokens.
+- **Cost:** $1.02.
+- **Time:** 38 minutes.
+- **Providers:** Parasail 132, DeepInfra 106, StreamLake 62.
+- **Missing P marks:**
+  - 43 ok answers have one or more P marks missing. For 122B, it was 29.
+  - 89 ok answers are very short, under 500 tokens. For 122B, it was 32.
+  - The bigger Qwen models stop on their own almost every time, but they skip P marks more often.
