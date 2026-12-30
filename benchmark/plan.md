@@ -154,9 +154,10 @@ Each task has:
 - [ ] **T24. Check the 3 GPT models**
   - **summary:** Like T03, for 3 closed models: GPT-6.2 Sol (`openai/gpt-6.2-sol`), GPT-6 Luna (`openai/gpt-6-luna`) and GPT-6.3 Astra (`openai/gpt-6.3-astra`). Each model gets 2 runs (T25), because we cannot be sure a closed model lets us turn thinking off or set temperature 0. Send 1 short question to each model with 2 settings:
     1. **Default:** the provider's own temperature and thinking. Send no temperature and no reasoning setting.
-    2. **Minimum:** thinking and temperature as low as the model accepts. Try `{"enabled": False}`, then the lowest reasoning effort. Try temperature 0.
+    2. **Minimum:** thinking and temperature as low as the model accepts. Try `{"enabled": False}`, then the lowest reasoning effort. Try temperature 0. If a model cannot turn thinking fully off, its minimum run uses the lowest effort it accepts. Mark it in the table and in the report: that run still thinks, a little.
     Record what each model accepts, its thinking tokens and its prices. Cost limit raised from $20 to $50.
-  - **done when:** a table of the 3 models and their 2 settings is saved, and any problem model is reported to me.
+    Then send 3 real prompts to each model with the default setting: prompt 1 (way1), 101 (way2) and 201 (mixed). 9 calls in all. Use a high token limit for these calls only, so nothing is cut off. Read the thinking tokens, and pick the token limit for the default runs in T25 from the most thinking seen plus room for the answer (a normal answer needs about 2,000 tokens, T21).
+  - **done when:** a table of the 3 models and their 2 settings is saved, the token limit for the default runs is picked from the 9 test calls, and any problem model is reported to me.
   - **outcome:**
 
 - [ ] **T25. Run the 3 GPT models twice**
@@ -188,8 +189,9 @@ Each task has:
     3. Share followed for each instruction type.
     4. Position: start, middle and end of the list of 100.
     5. Paragraph: P1 to P10.
-    6. Model size: total size and active size.
-  - **done when:** all 6 tables are saved, and their main numbers are written in `results/summary.md`.
+    6. Model size: total size and active size. Only the 6 open models. The 3 GPT models are left out, because OpenAI does not publish their sizes.
+    7. Thinking: for each GPT model, the default run against the minimum run (T25). Mark the runs that still think a little (T24).
+  - **done when:** all 7 tables are saved, and their main numbers are written in `results/summary.md`.
   - **outcome:**
 
 - [ ] **T30. Figures**
