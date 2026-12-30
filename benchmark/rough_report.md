@@ -87,7 +87,7 @@ All cut-offs count as failures and are scored as written.
 - **Not run.** OpenRouter says: "nvidia/nemotron-3-nano-30b-a3b is no longer available on OpenRouter: no provider serves this model anymore."
 - It worked in T03. Providers dropped it after that.
 - Prompt 1 failed 8 times, and I stopped the run. Cost $0.
-- `responses/nemotron_3_nano.jsonl` has 1 line: prompt 1 as api_error. It is not committed.
+- The file with that 1 api_error line was deleted.
 - Left for now. Decide after the other models: drop it, or use a new small Nemotron model in its place.
 
 ## Nemotron 3 Super
@@ -106,3 +106,36 @@ All cut-offs count as failures and are scored as written.
 - **Missing P marks:**
   - 7 ok answers have one or more P marks missing. This is fewer than the big Qwen models (29 and 43).
   - 41 ok answers are very short, under 500 tokens.
+
+## Nemotron 3 Ultra
+
+- **Answers:** 300 of 300. No key is missing or repeated.
+- **Labels:** 292 ok, 8 cut off, 0 empty, 0 errors.
+- **Cut-offs by kind:** way1 1, way2 3, mixed 4.
+- **The 8 cut-offs:**
+  - 3 are exact loops.
+  - 5 are not exact loops.
+  - 2 reached P10 before the cut.
+- **Thinking:** 0 answers used thinking tokens.
+- **Cost:** $0.72.
+- **Time:** 22 minutes.
+- **Providers:** Fireworks 110, BaseTen 93, KT 78, DeepInfra 19.
+- **Missing P marks:**
+  - 12 ok answers have one or more P marks missing.
+  - 81 ok answers are very short, under 500 tokens.
+
+## All models so far
+
+| Model | ok | cut off | loops | ok with P marks missing | ok under 500 tokens | cost | minutes |
+|---|---|---|---|---|---|---|---|
+| Qwen 3.5 9B | 188 | 112 | 82 | not counted | not counted | $0.11 | 48 |
+| Qwen 3.5 27B | 224 | 76 | 35 | not counted | not counted | $1.75 | 192 |
+| Qwen 3.5 122B | 293 | 7 | 2 | 29 | 32 | $0.77 | 42 |
+| Qwen 3.5 397B | 296 | 4 | 1 | 43 | 89 | $1.02 | 38 |
+| Nemotron 3 Nano | not run | | | | | $0 | |
+| Nemotron 3 Super | 276 | 24 | 13 | 7 | 41 | $0.24 | 46 |
+| Nemotron 3 Ultra | 292 | 8 | 3 | 12 | 81 | $0.72 | 22 |
+
+- Total cost: $4.61 of the $20 limit.
+- 0 empty answers, 0 errors and 0 thinking tokens in all 6 models.
+- To do: count the missing P marks and short answers for 9B and 27B too.
