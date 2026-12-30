@@ -42,4 +42,4 @@ TEMPERATURE = 0
 REASONING = {"enabled": False}
 
 # The run stops when the cost reaches this limit (dollars)
-MAX_COST = 20
+MAX_COST = 50

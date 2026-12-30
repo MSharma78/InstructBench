@@ -1,6 +1,6 @@
 # Rough report: T23 full run
 
-My notes after each model finishes its 300 prompts. These notes are rough, and the real report comes in T29.
+My notes after each model finishes its 300 prompts. These notes are rough, and the real report comes in T31.
 
 Labels:
 - ok: the model finished on its own.
@@ -61,8 +61,8 @@ All cut-offs count as failures and are scored as written.
   - 29 ok answers have one or more P marks missing. Our strict rule counts those paragraphs as missing.
   - 32 ok answers are very short, under 500 tokens.
   - Example: prompt 300 is 307 tokens of 10 short paragraphs with no P1 to P10 marks.
-  - These answers will score low in T25 because the marks are missing, not because of the token limit.
-  - To do: count missing P marks for all models in T24 or T26.
+  - These answers will score low in T27 because the marks are missing, not because of the token limit.
+  - To do: count missing P marks for all models in T26 or T28.
 
 ## Qwen 3.5 397B
 
