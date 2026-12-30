@@ -15,7 +15,7 @@ Each task has:
 4. **Fairness:** clash rules and the settings check.
 5. **Dataset:** prompt builder, perfect-answer test and the 300 prompts.
 6. **Pilot run:** check the models on a few prompts.
-7. **Full run:** 7 models × 300 prompts.
+7. **Full run:** 6 models × 300 prompts. Nemotron 3 Nano was dropped in T23.
 8. **Scoring and analysis:** scores, tables and figures.
 9. **Write-up:** report, README and release.
 
@@ -146,10 +146,10 @@ Each task has:
 
 ## Phase 7: Full run
 
-- [ ] **T23. Run all 7 models**
+- [x] **T23. Run all 6 models**
   - **summary:** Send all 300 prompts to all 7 models: 2,100 answers. Save the answers in `responses/`, one file for each model. The run can stop and resume without losing answers.
   - **done when:** every model has 300 answers.
-  - **outcome:**
+  - **outcome:** 6 models have 300 of 300 answers each: 1,800 answers in all. Nemotron 3 Nano was dropped: OpenRouter says "no provider serves this model anymore". It worked in T03, and its run was stopped after prompt 1 failed 8 times, at $0. Its file was deleted, and I removed it from `t01_config.py`. Wrote `t23_run.py`: it resumes, skips done prompts, tries api_error prompts again, and stops at $20 for all models. All 6 models: 0 empty answers, 0 errors, 0 thinking tokens. Cut off at 8,192 tokens: Qwen 3.5 9B 112, 27B 76, 122B 7, 397B 4, Nemotron 3 Super 24, Ultra 8. All cut-offs are kept as failures and scored as written. Total cost $4.61. Notes for each model, with loops and missing P marks, are in `rough_report.md`.
 
 - [ ] **T24. Cut-off and empty answers**
   - **summary:** Find every cut-off or empty answer. Ask again with a higher token limit. Replace the old answer, do not add a new line. A cut-off answer that is a loop (T21) is kept as it is, and it is not asked again. Decided after the Qwen 3.5 9B run (T23): every answer that hits the 8,192-token limit is kept and scored as written, as a failure. In that run, all 112 cut-off answers were stuck: 82 loops, the rest runaway lists (for example counting "14900 14910 14920...") or restarts. Prompt 98 wrote a full essay, then "Let's try again", and then got stuck. A normal answer to these prompts never needs 8,192 tokens (about 6,000 words).
@@ -159,7 +159,7 @@ Each task has:
 ## Phase 8: Scoring and analysis
 
 - [ ] **T25. Score every instruction**
-  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 2,100 answers × 100 = 210,000 rows in `scores/`. An empty answer fails every rule, and a missing paragraph fails all its Way 2 rules, because 4 checkers pass on an empty text (T14).
+  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 1,800 answers × 100 = 180,000 rows in `scores/`. An empty answer fails every rule, and a missing paragraph fails all its Way 2 rules, because 4 checkers pass on an empty text (T14).
   - **done when:** the row count is right, and a hand check of 2 answers agrees with the code.
   - **outcome:**
 

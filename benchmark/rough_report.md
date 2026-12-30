@@ -139,3 +139,7 @@ All cut-offs count as failures and are scored as written.
 - Total cost: $4.61 of the $20 limit.
 - 0 empty answers, 0 errors and 0 thinking tokens in all 6 models.
 - To do: count the missing P marks and short answers for 9B and 27B too.
+
+## Decision on Nano
+
+- Nemotron 3 Nano is dropped. The study has 6 models: 1,800 answers.
