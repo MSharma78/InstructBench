@@ -160,10 +160,16 @@ Each task has:
     - Default settings work. No answer was cut off. The largest answer was 4,624 tokens, thinking included (Luna, prompt 201).
     - Decided: 1 run with default settings and a 16,384-token limit.
 
-- [ ] **T25. Run the 3 GPT models**
+- [x] **T25. Run the 3 GPT models**
   - **summary:** Like T23: send all 300 prompts to each GPT model with its default settings: no temperature and no thinking setting, token limit 16,384 (T24). 3 models × 300 prompts = 900 answers. Save the answers in `responses/`, one file for each model. Add notes for each model to `rough_report.md`. In the report, say that the open models had thinking off and 8,192 tokens, and the GPT models had thinking on and 16,384 tokens.
   - **done when:** every GPT model has 300 answers.
   - **outcome:**
+    - Changed `t02_caller.py` (temperature None = not sent) and `t23_run.py` (GPT models: no temperature, no thinking setting, 16,384 tokens). 
+    - All 3 models have 300 of 300 answers: 900 in all. 0 API errors and 0 cut-offs.
+    - GPT-6 Luna: 299 ok, 1 empty (prompt 259, provider error). 32 answers are refusals: Luna said the rules contradict each other (for example, a capital-letter paragraph that must start with the lowercase word "meanwhile"). Cost $0.78.
+    - GPT-6.2 Sol: 300 ok, no refusals. Cost $6.73.
+    - GPT-6.3 Astra: 300 ok, no refusals. Prompt 142 stopped after P1 and "Wait.". Cost $18.41.
+    - Total cost of all runs $30.54.
 
 - [ ] **T26. Cut-off and empty answers**
   - **summary:** Find every cut-off or empty answer. Ask again with a higher token limit. Replace the old answer, do not add a new line. A cut-off answer that is a loop (T21) is kept as it is, and it is not asked again. Decided after the Qwen 3.5 9B run (T23): every answer that hits the 8,192-token limit is kept and scored as written, as a failure. In that run, all 112 cut-off answers were stuck: 82 loops, the rest runaway lists (for example counting "14900 14910 14920...") or restarts. Prompt 98 wrote a full essay, then "Let's try again", and then got stuck. A normal answer to these prompts never needs 8,192 tokens (about 6,000 words).
