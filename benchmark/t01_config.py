@@ -27,6 +27,13 @@ MODELS = [
     {"name": "Nemotron 3 Ultra", "id": "nvidia/nemotron-3-ultra-550b-a55b", "family": "nemotron", "total": 550, "active": 55},
 ]
 
+# the 3 closed models (T24 and T25). OpenAI does not publish their sizes
+GPT_MODELS = [
+    {"name": "GPT-6.2 Sol", "id": "openai/gpt-6.2-sol", "family": "gpt"},
+    {"name": "GPT-6 Luna", "id": "openai/gpt-6-luna", "family": "gpt"},
+    {"name": "GPT-6.3 Astra", "id": "openai/gpt-6.3-astra", "family": "gpt"},
+]
+
 # Part 3 - run settings
 
 # Fixed seed, so every build gives the same 300 prompts
@@ -34,6 +41,9 @@ SEED = 0
 
 # Most tokens one answer can use. T07 and T21 check if this is enough
 MAX_TOKENS = 8192
+
+# token limit for the 3 GPT models (T24): they think by default, and thinking uses part of the limit
+GPT_MAX_TOKENS = 16384
 
 # 0 = the model picks its most likely answer every time
 TEMPERATURE = 0

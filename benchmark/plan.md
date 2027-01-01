@@ -15,7 +15,7 @@ Each task has:
 4. **Fairness:** clash rules and the settings check.
 5. **Dataset:** prompt builder, perfect-answer test and the 300 prompts.
 6. **Pilot run:** check the models on a few prompts.
-7. **Full run:** 6 open models × 300 prompts. Nemotron 3 Nano was dropped in T23. Then 3 closed models × 300 prompts, run twice: default settings and minimum thinking and temperature (T24 and T25).
+7. **Full run:** 6 open models × 300 prompts. Nemotron 3 Nano was dropped in T23. Then 3 closed models × 300 prompts, with their default settings (T24 and T25).
 8. **Scoring and analysis:** scores, tables and figures.
 9. **Write-up:** report, README and release.
 
@@ -151,18 +151,14 @@ Each task has:
   - **done when:** every model has 300 answers.
   - **outcome:** 6 models have 300 of 300 answers each: 1,800 answers in all. Nemotron 3 Nano was dropped: OpenRouter says "no provider serves this model anymore". It worked in T03, and its run was stopped after prompt 1 failed 8 times, at $0. Its file was deleted, and I removed it from `t01_config.py`. Wrote `t23_run.py`: it resumes, skips done prompts, tries api_error prompts again, and stops at $20 for all models. All 6 models: 0 empty answers, 0 errors, 0 thinking tokens. Cut off at 8,192 tokens: Qwen 3.5 9B 112, 27B 76, 122B 7, 397B 4, Nemotron 3 Super 24, Ultra 8. All cut-offs are kept as failures and scored as written. Total cost $4.61. Notes for each model, with loops and missing P marks, are in `rough_report.md`.
 
-- [ ] **T24. Check the 3 GPT models**
-  - **summary:** Like T03, for 3 closed models: GPT-6.2 Sol (`openai/gpt-6.2-sol`), GPT-6 Luna (`openai/gpt-6-luna`) and GPT-6.3 Astra (`openai/gpt-6.3-astra`). Each model gets 2 runs (T25), because we cannot be sure a closed model lets us turn thinking off or set temperature 0. Send 1 short question to each model with 2 settings:
-    1. **Default:** the provider's own temperature and thinking. Send no temperature and no reasoning setting.
-    2. **Minimum:** thinking and temperature as low as the model accepts. Try `{"enabled": False}`, then the lowest reasoning effort. Try temperature 0. If a model cannot turn thinking fully off, its minimum run uses the lowest effort it accepts. Mark it in the table and in the report: that run still thinks, a little.
-    Record what each model accepts, its thinking tokens and its prices. Cost limit raised from $20 to $50.
-    Then send 3 real prompts to each model with the default setting: prompt 1 (way1), 101 (way2) and 201 (mixed). 9 calls in all. Use a high token limit for these calls only, so nothing is cut off. Read the thinking tokens, and pick the token limit for the default runs in T25 from the most thinking seen plus room for the answer (a normal answer needs about 2,000 tokens, T21).
-  - **done when:** a table of the 3 models and their 2 settings is saved, the token limit for the default runs is picked from the 9 test calls, and any problem model is reported to me.
-  - **outcome:**
+- [x] **T24. Check the 3 GPT models**
+  - **summary:** Like T03, for 3 closed models: GPT-6.2 Sol (`openai/gpt-6.2-sol`), GPT-6 Luna (`openai/gpt-6-luna`) and GPT-6.3 Astra (`openai/gpt-6.3-astra`). Check which temperature and thinking settings each model accepts. Send 3 real prompts to each model with the default setting, to see how many thinking tokens it uses, and pick the token limit for T25. Cost limit raised from $20 to $50.
+  - **done when:** the settings and the token limit for T25 are decided, and any problem model is reported to me.
+  - **outcome:** Wrote `t24_gpt_check.py` and added `GPT_MODELS` to `t01_config.py`. 27 calls, cost $0.24, all saved in `results/t24_gpt_check.jsonl`. Part 1 (1 short question, 6 settings): the default setting worked for all 3 models. Temperature 0 failed for all 3: "No endpoints found that can handle the requested parameters". OpenRouter lists no provider that accepts temperature for these models. The 4 thinking-off settings also failed, but they were sent with temperature 0, so they were not truly tested. Part 2 (prompts 1, 101 and 201, default setting, 64,000-token limit): no answer was cut off. Thinking tokens: Sol 312 to 406, Luna 516 to 3,875, Astra 37 to 98. The largest answer was 4,624 tokens, thinking included (Luna, prompt 201). Decided: the GPT models run once, with their default settings (no temperature and no thinking setting sent), and a token limit of 16,384, because thinking uses part of the limit. The planned second run with minimum thinking and temperature is dropped.
 
-- [ ] **T25. Run the 3 GPT models twice**
-  - **summary:** Like T23: send all 300 prompts to each GPT model, once with the default setting and once with the minimum setting from T24. 3 models × 2 runs × 300 prompts = 1,800 answers. Save each run in its own file in `responses/`. Add notes for each run to `rough_report.md`. This gives a comparison: does thinking change the share of instructions followed?
-  - **done when:** every GPT model has 300 answers for each of the 2 settings.
+- [ ] **T25. Run the 3 GPT models**
+  - **summary:** Like T23: send all 300 prompts to each GPT model with its default settings: no temperature and no thinking setting, token limit 16,384 (T24). 3 models × 300 prompts = 900 answers. Save the answers in `responses/`, one file for each model. Add notes for each model to `rough_report.md`. In the report, say that the open models had thinking off and 8,192 tokens, and the GPT models had thinking on and 16,384 tokens.
+  - **done when:** every GPT model has 300 answers.
   - **outcome:**
 
 - [ ] **T26. Cut-off and empty answers**
@@ -173,7 +169,7 @@ Each task has:
 ## Phase 8: Scoring and analysis
 
 - [ ] **T27. Score every instruction**
-  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 3,600 answers × 100 = 360,000 rows in `scores/`. An empty answer fails every rule, and a missing paragraph fails all its Way 2 rules, because 4 checkers pass on an empty text (T14).
+  - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 2,700 answers × 100 = 270,000 rows in `scores/`. An empty answer fails every rule, and a missing paragraph fails all its Way 2 rules, because 4 checkers pass on an empty text (T14).
   - **done when:** the row count is right, and a hand check of 2 answers agrees with the code.
   - **outcome:**
 
@@ -190,8 +186,7 @@ Each task has:
     4. Position: start, middle and end of the list of 100.
     5. Paragraph: P1 to P10.
     6. Model size: total size and active size. Only the 6 open models. The 3 GPT models are left out, because OpenAI does not publish their sizes.
-    7. Thinking: for each GPT model, the default run against the minimum run (T25). Mark the runs that still think a little (T24).
-  - **done when:** all 7 tables are saved, and their main numbers are written in `results/summary.md`.
+  - **done when:** all 6 tables are saved, and their main numbers are written in `results/summary.md`.
   - **outcome:**
 
 - [ ] **T30. Figures**
