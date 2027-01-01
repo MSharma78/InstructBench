@@ -154,7 +154,11 @@ Each task has:
 - [x] **T24. Check the 3 GPT models**
   - **summary:** Like T03, for 3 closed models: GPT-6.2 Sol (`openai/gpt-6.2-sol`), GPT-6 Luna (`openai/gpt-6-luna`) and GPT-6.3 Astra (`openai/gpt-6.3-astra`). Check which temperature and thinking settings each model accepts. Send 3 real prompts to each model with the default setting, to see how many thinking tokens it uses, and pick the token limit for T25. Cost limit raised from $20 to $50.
   - **done when:** the settings and the token limit for T25 are decided, and any problem model is reported to me.
-  - **outcome:** Wrote `t24_gpt_check.py` and added `GPT_MODELS` to `t01_config.py`. 27 calls, cost $0.24, all saved in `results/t24_gpt_check.jsonl`. Part 1 (1 short question, 6 settings): the default setting worked for all 3 models. Temperature 0 failed for all 3: "No endpoints found that can handle the requested parameters". OpenRouter lists no provider that accepts temperature for these models. The 4 thinking-off settings also failed, but they were sent with temperature 0, so they were not truly tested. Part 2 (prompts 1, 101 and 201, default setting, 64,000-token limit): no answer was cut off. Thinking tokens: Sol 312 to 406, Luna 516 to 3,875, Astra 37 to 98. The largest answer was 4,624 tokens, thinking included (Luna, prompt 201). Decided: the GPT models run once, with their default settings (no temperature and no thinking setting sent), and a token limit of 16,384, because thinking uses part of the limit. The planned second run with minimum thinking and temperature is dropped.
+  - **outcome:**
+    - Wrote `t24_gpt_check.py`: 1 short question and prompts 1, 101 and 201 for each GPT model. 27 calls, $0.24, saved in `results/t24_gpt_check.jsonl`.
+    - Temperature 0 is not allowed. The thinking levels were not truly tested, because they were sent with temperature 0.
+    - Default settings work. No answer was cut off. The largest answer was 4,624 tokens, thinking included (Luna, prompt 201).
+    - Decided: 1 run with default settings and a 16,384-token limit.
 
 - [ ] **T25. Run the 3 GPT models**
   - **summary:** Like T23: send all 300 prompts to each GPT model with its default settings: no temperature and no thinking setting, token limit 16,384 (T24). 3 models × 300 prompts = 900 answers. Save the answers in `responses/`, one file for each model. Add notes for each model to `rough_report.md`. In the report, say that the open models had thinking off and 8,192 tokens, and the GPT models had thinking on and 16,384 tokens.

@@ -7,13 +7,19 @@
 # api errors do not count as done, so the next run tries them again
 # stops when the cost of all models together reaches MAX_COST, or after 10 empty answers in a row
 # reused from bench/generate.py (parts 4 and 5)
+# T25: the 3 GPT models run with this file too, with their default settings (no temperature,
+# no thinking setting) and GPT_MAX_TOKENS, for example: python t23_run.py "GPT-6 Luna"
 
 import json
 import sys
 import time
 
-from t01_config import DATASETS_DIR, MAX_COST, MODELS, RESPONSES_DIR
+from t01_config import DATASETS_DIR, GPT_MAX_TOKENS, GPT_MODELS, MAX_COST, MODELS, RESPONSES_DIR
 from t02_caller import ask
+
+
+# the 6 open models and the 3 GPT models
+ALL_MODELS = MODELS + GPT_MODELS
 
 
 def response_file(model):
@@ -37,20 +43,20 @@ def load_done(model):
 
 if len(sys.argv) < 2:
     print('Usage: python t23_run.py "<model name>" [batch size]')
-    print("Models:", [m["name"] for m in MODELS])
+    print("Models:", [m["name"] for m in ALL_MODELS])
     sys.exit()
 
 name = sys.argv[1]
 batch = int(sys.argv[2]) if len(sys.argv) > 2 else None
-model = next((m for m in MODELS if m["name"] == name), None)
+model = next((m for m in ALL_MODELS if m["name"] == name), None)
 if model is None:
-    print(f"Unknown model: {name}. Models: {[m['name'] for m in MODELS]}")
+    print(f"Unknown model: {name}. Models: {[m['name'] for m in ALL_MODELS]}")
     sys.exit()
 
 prompts = [json.loads(line) for line in open(DATASETS_DIR / "benchmark.jsonl", encoding="utf-8")]
 
 # what all models spent so far, so MAX_COST covers the whole run
-spent = sum(load_done(m)[1] for m in MODELS)
+spent = sum(load_done(m)[1] for m in ALL_MODELS)
 done, _ = load_done(model)
 todo = [p for p in prompts if p["key"] not in done]
 if batch:
@@ -66,7 +72,11 @@ with open(response_file(model), "a", encoding="utf-8") as f:
             break
 
         start = time.time()
-        r = ask(model["id"], p["prompt"])
+        if model["family"] == "gpt":
+            # GPT: default settings, nothing sent for temperature and thinking, higher limit (T24)
+            r = ask(model["id"], p["prompt"], max_tokens=GPT_MAX_TOKENS, reasoning=None, temperature=None)
+        else:
+            r = ask(model["id"], p["prompt"])
         r.update(key=p["key"], kind=p["kind"], seconds=round(time.time() - start, 1))
         f.write(json.dumps(r) + "\n")
         # save to disk now, so a crash loses nothing

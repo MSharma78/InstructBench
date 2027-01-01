@@ -17,7 +17,7 @@ load_dotenv()
 client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY"))
 
 
-def ask(model_id, prompt, max_tokens=MAX_TOKENS, reasoning=REASONING):
+def ask(model_id, prompt, max_tokens=MAX_TOKENS, reasoning=REASONING, temperature=TEMPERATURE):
     """Sends 1 prompt to 1 model. Returns the answer, its label and its cost."""
     record = {"model": model_id}
 
@@ -26,6 +26,8 @@ def ask(model_id, prompt, max_tokens=MAX_TOKENS, reasoning=REASONING):
     # reasoning = thinking setting. default is thinking off. None = the model's own default
     if reasoning is not None:
         extra["reasoning"] = reasoning
+    # temperature None = not sent, so the model's own default is used (the GPT models reject 0, T24)
+    temp = {} if temperature is None else {"temperature": temperature}
 
     # try up to 8 times (openrouter sometimes says "too many requests")
     for attempt in range(8):
@@ -33,9 +35,9 @@ def ask(model_id, prompt, max_tokens=MAX_TOKENS, reasoning=REASONING):
             reply = client.chat.completions.create(
                 model=model_id,
                 messages=[{"role": "user", "content": prompt}],
-                temperature=TEMPERATURE,
                 max_tokens=max_tokens,
                 extra_body=extra,
+                **temp,
             )
             break
         except Exception as error:
