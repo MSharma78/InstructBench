@@ -27,7 +27,7 @@ Each task has:
   - **outcome:** Made the 5 folders, each with an empty `.gitkeep` (Git does not save empty folders). Wrote `t01_config.py` in 3 parts: folder paths that start from `HERE = Path(__file__).parent`, so the code works from any folder; the 7 models with family, total size and active size; and the settings `SEED = 0`, `MAX_TOKENS = 8192`, `TEMPERATURE = 0`, `MAX_COST = 20`. Test: `python -c "import t01_config"` loaded 7 models, and the folders exist.
 
 - [x] **T02. OpenRouter caller**
-  - **summary:** Copy the working caller from `bench/generate.py` into `benchmark/` and cut it down to what this benchmark needs. Save with each answer: the provider name, `finish_reason` and the token counts. T26 needs `finish_reason` to find cut-off answers. Do not fix a provider. OpenRouter chooses it.
+  - **summary:** Copy the working caller from `bench/generate.py` into `benchmark/` and cut it down to what this benchmark needs. Save with each answer: the provider name, `finish_reason` and the token counts. T27 needs `finish_reason` to find cut-off answers. Do not fix a provider. OpenRouter chooses it.
   - **done when:** one test request to 1 model returns an answer with these fields.
   - **outcome:** Wrote `t02_caller.py` with 1 function, `ask(model_id, prompt, max_tokens, reasoning)`. Reused from `bench/generate.py`: 8 tries with waits up to 60 seconds, a saved `api_error` record instead of a silent skip, and the labels `ok`, `empty` and `cut_off`. New: `provider`, `prompt_tokens`, `answer_tokens` and `thinking_tokens`. Test: `python t02_caller.py` sent "Name 3 colours" to Qwen 3.5 9B. Answer "Red, blue, and green.", `finish_reason` stop, provider PrimeIntellect, 0 thinking tokens, cost $0.000003.
 
@@ -93,7 +93,7 @@ Each task has:
 - [x] **T14. Edge cases**
   - **summary:** Test every checker on an empty answer, a cut-off answer and an answer with markdown.
   - **done when:** no checker crashes, and every result is pass or fail.
-  - **outcome:** Wrote `t14_edge_cases.py`. It runs the splitter, the 4 Way 1 checkers and the 16 Way 2 checkers on 6 answers: no text (None), an empty text, an essay cut off in P6, an essay with markdown (headings, `**P2:**`, bold words, `*` bullets), and the 2 real answers from T07. I ran `python t14_edge_cases.py`, and it saved `results/t14_edge_cases.md`. Result: 0 problems. No checker crashed, and every result was True or False. The splitter found the right paragraphs: P1 to P6 in the cut-off answer, and P1 to P3 in the markdown answer, also with `## P1:` and `**P2:**`. 4 checkers pass on an empty text (free passes): `word_ban`, `letter_count`, `no_commas` and `no_double_letters`. So the scorer (T27) must fail every rule of an empty answer, and every Way 2 rule of a missing paragraph.
+  - **outcome:** Wrote `t14_edge_cases.py`. It runs the splitter, the 4 Way 1 checkers and the 16 Way 2 checkers on 6 answers: no text (None), an empty text, an essay cut off in P6, an essay with markdown (headings, `**P2:**`, bold words, `*` bullets), and the 2 real answers from T07. I ran `python t14_edge_cases.py`, and it saved `results/t14_edge_cases.md`. Result: 0 problems. No checker crashed, and every result was True or False. The splitter found the right paragraphs: P1 to P6 in the cut-off answer, and P1 to P3 in the markdown answer, also with `## P1:` and `**P2:**`. 4 checkers pass on an empty text (free passes): `word_ban`, `letter_count`, `no_commas` and `no_double_letters`. So the scorer (T26) must fail every rule of an empty answer, and every Way 2 rule of a missing paragraph.
 
 ## Phase 4: Fairness
 
@@ -117,7 +117,7 @@ Each task has:
 - [x] **T18. Perfect-answer builder**
   - **summary:** Write code that writes a perfect essay for any prompt. It follows all 100 rules. If even this essay fails a check, the prompt is impossible.
   - **done when:** it builds a passing essay for 1,000 random test prompts made by the T17 builder, or it finds the impossible ones so T16 can fix them.
-  - **outcome:** Wrote `t18_perfect.py`. `check_rule(rule, answer)` grades 1 rule with the checkers. An empty answer or a missing paragraph fails (T14). T27 can reuse it. `perfect(prompt)` writes the essay in simple, readable sentences (agreed with me, so reviewers can follow it), from fixed text pieces, for example "this part is about a few things". A safety check makes sure no piece has double letters, j/q/x/z, a word from the word list or a pronoun. It caught 2 of my own mistakes on the first runs: "all" (double l) and "can" (in the word list). I fixed them. I ran `python t18_perfect.py` on 1,000 test prompts (`random.Random(1)`): all 1,000 passed all 100 rules (way1 334, way2 333, mixed 333), 0 failed rules, in about 4 seconds. So T15 and T16 left no impossible prompt. Files: `results/t18_perfect.md` (summary and 3 sample essays with a table of all 100 rules) and `results/t18_test_prompts.jsonl` (all 1,000 prompts, rules, essays and results, 12.6 MB). The result is pasted at the end of the file.
+  - **outcome:** Wrote `t18_perfect.py`. `check_rule(rule, answer)` grades 1 rule with the checkers. An empty answer or a missing paragraph fails (T14). T26 can reuse it. `perfect(prompt)` writes the essay in simple, readable sentences (agreed with me, so reviewers can follow it), from fixed text pieces, for example "this part is about a few things". A safety check makes sure no piece has double letters, j/q/x/z, a word from the word list or a pronoun. It caught 2 of my own mistakes on the first runs: "all" (double l) and "can" (in the word list). I fixed them. I ran `python t18_perfect.py` on 1,000 test prompts (`random.Random(1)`): all 1,000 passed all 100 rules (way1 334, way2 333, mixed 333), 0 failed rules, in about 4 seconds. So T15 and T16 left no impossible prompt. Files: `results/t18_perfect.md` (summary and 3 sample essays with a table of all 100 rules) and `results/t18_test_prompts.jsonl` (all 1,000 prompts, rules, essays and results, 12.6 MB). The result is pasted at the end of the file.
 
 - [x] **T19. Build the 300 prompts**
   - **summary:** Build `datasets/benchmark.jsonl` with a fixed seed. Prompts 1 to 100: Way 1 only. Prompts 101 to 200: Way 2 only. Prompts 201 to 300: mixed. Each of the 100 topics appears once in each group.
@@ -134,7 +134,7 @@ Each task has:
 - [x] **T21. Small test run**
   - **summary:** Send 6 prompts (2 from each group) to the smallest and the largest model. Check: answer length, cut-off answers, empty answers, the P1 to P10 marks, the cost and the time.
   - **done when:** I approve the settings for the full run.
-  - **outcome:** Wrote `t21_test_run.py`. It sent prompts 1, 2, 101, 102, 201 and 202 to Qwen 3.5 9B and Nemotron 3 Ultra (12 calls). Every answer is in `results/t21_test_run.jsonl`. I ran `python t21_test_run.py`: 12 of 12 answered, with 0 empty answers and 0 API errors, in 91 seconds, for $0.017. 2 problems: (1) P marks: Nemotron put a quote before the mark 4 times, for example `"P3:`, so the splitter missed those paragraphs. Once, P1 had no mark at all. (2) Loops: 3 of the 6 Qwen 9B answers repeated the same words until the 8,192-token limit, for example "a panther and a panther and a panther". The longest normal answer used 1,993 tokens. My decisions (written in T22, T26 and T28): accept a quote before the mark; strict, so text with no mark is a missing paragraph; keep loops as real failures. I approved the settings for the full run: temperature 0, thinking off, token limit 8,192. The result is pasted at the end of the file.
+  - **outcome:** Wrote `t21_test_run.py`. It sent prompts 1, 2, 101, 102, 201 and 202 to Qwen 3.5 9B and Nemotron 3 Ultra (12 calls). Every answer is in `results/t21_test_run.jsonl`. I ran `python t21_test_run.py`: 12 of 12 answered, with 0 empty answers and 0 API errors, in 91 seconds, for $0.017. 2 problems: (1) P marks: Nemotron put a quote before the mark 4 times, for example `"P3:`, so the splitter missed those paragraphs. Once, P1 had no mark at all. (2) Loops: 3 of the 6 Qwen 9B answers repeated the same words until the 8,192-token limit, for example "a panther and a panther and a panther". The longest normal answer used 1,993 tokens. My decisions (written in T22 and T27): accept a quote before the mark; strict, so text with no mark is a missing paragraph; keep loops as real failures. I approved the settings for the full run: temperature 0, thinking off, token limit 8,192. The result is pasted at the end of the file.
 
 - [x] **T22. Fix problems from the test run**
   - **summary:** Fix what T21 found. Example: raise the token limit, or fix the splitter for a new kind of P mark. Decided after T21:
@@ -171,24 +171,19 @@ Each task has:
     - GPT-6.3 Astra: 300 ok, no refusals. Prompt 142 stopped after P1 and "Wait.". Cost $18.41.
     - Total cost of all runs $30.54.
 
-- [ ] **T26. Cut-off and empty answers**
-  - **summary:** Find every cut-off or empty answer. Ask again with a higher token limit. Replace the old answer, do not add a new line. A cut-off answer that is a loop (T21) is kept as it is, and it is not asked again. Decided after the Qwen 3.5 9B run (T23): every answer that hits the 8,192-token limit is kept and scored as written, as a failure. In that run, all 112 cut-off answers were stuck: 82 loops, the rest runaway lists (for example counting "14900 14910 14920...") or restarts. Prompt 98 wrote a full essay, then "Let's try again", and then got stuck. A normal answer to these prompts never needs 8,192 tokens (about 6,000 words).
-  - **done when:** each model file has exactly 300 answers, and every cut-off answer is a stuck answer that is kept as written.
-  - **outcome:**
-
 ## Phase 8: Scoring and analysis
 
-- [ ] **T27. Score every instruction**
+- [ ] **T26. Score every instruction**
   - **summary:** Check every answer with the checkers. Write 1 row for each instruction: 2,700 answers × 100 = 270,000 rows in `scores/`. An empty answer fails every rule, and a missing paragraph fails all its Way 2 rules, because 4 checkers pass on an empty text (T14).
   - **done when:** the row count is right, and a hand check of 2 answers agrees with the code.
   - **outcome:**
 
-- [ ] **T28. Structure report**
-  - **summary:** Count how often each model breaks the P1 to P10 structure, and how often it gets stuck in a loop.
-  - **done when:** the table is saved in `results/`.
+- [ ] **T27. Structure report**
+  - **summary:** For each model, count the answers that break the P1 to P10 structure, get stuck in a loop, are cut off at the token limit, or are empty. No answer is asked again: every cut-off or empty answer is kept as written and scored as a failure. Decided after the Qwen 3.5 9B run (T23): all 112 of its cut-off answers were stuck: 82 loops, the rest runaway lists (for example counting "14900 14910 14920...") or restarts. Prompt 98 wrote a full essay, then "Let's try again", and then got stuck. A normal answer to these prompts never needs 8,192 tokens (about 6,000 words).
+  - **done when:** each model file has exactly 300 answers, and the table is saved in `results/`.
   - **outcome:**
 
-- [ ] **T29. Main analyses**
+- [ ] **T28. Main analyses**
   - **summary:** Give every share a 95% confidence interval, so a reader can tell a real difference from luck. Save each result as a CSV in `results/`:
     1. Share of instructions followed, for each model.
     2. Way 1 against Way 2 against mixed.
@@ -199,24 +194,24 @@ Each task has:
   - **done when:** all 6 tables are saved, and their main numbers are written in `results/summary.md`.
   - **outcome:**
 
-- [ ] **T30. Figures**
+- [ ] **T29. Figures**
   - **summary:** Draw a figure for each analysis in `figures/`.
   - **done when:** I approve the figures.
   - **outcome:**
 
 ## Phase 9: Write-up
 
-- [ ] **T31. Report**
+- [ ] **T30. Report**
   - **summary:** Write `report.md`: the design, the dataset, the run, the results and the limits. Check every number against the files in `results/`. One limit to include: a model can write notes inside its answer, for example a list of the required and forbidden words (Qwen 3.5 9B, prompt 98). Way 1 checks the whole answer, so such a list passes "use the word X" and fails "do not use the word X".
   - **done when:** I approve the report.
   - **outcome:**
 
-- [ ] **T32. README**
+- [ ] **T31. README**
   - **summary:** Write `README.md`: what the benchmark is, the main result and how to run it.
   - **done when:** I approve the README.
   - **outcome:**
 
-- [ ] **T33. Release**
+- [ ] **T32. Release**
   - **summary:** Commit and push the dataset, code and results to GitHub.
   - **done when:** the files are on GitHub.
   - **outcome:**

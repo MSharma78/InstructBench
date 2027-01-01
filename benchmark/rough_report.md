@@ -1,6 +1,6 @@
 # Rough report: T23 full run
 
-My notes after each model finishes its 300 prompts. These notes are rough, and the real report comes in T31.
+My notes after each model finishes its 300 prompts. These notes are rough, and the real report comes in T30.
 
 Labels:
 - ok: the model finished on its own.
@@ -61,8 +61,8 @@ All cut-offs count as failures and are scored as written.
   - 29 ok answers have one or more P marks missing. Our strict rule counts those paragraphs as missing.
   - 32 ok answers are very short, under 500 tokens.
   - Example: prompt 300 is 307 tokens of 10 short paragraphs with no P1 to P10 marks.
-  - These answers will score low in T27 because the marks are missing, not because of the token limit.
-  - To do: count missing P marks for all models in T26 or T28.
+  - These answers will score low in T26 because the marks are missing, not because of the token limit.
+  - To do: count missing P marks for all models in T27.
 
 ## Qwen 3.5 397B
 
@@ -150,7 +150,7 @@ Settings: default temperature and thinking (nothing sent), token limit 16,384.
 
 - **Answers:** 300 of 300. No key is missing or repeated.
 - **Labels:** 299 ok, 1 empty, 0 cut off, 0 API errors.
-- **The empty answer:** prompt 259 (mixed). The finish reason is "error": the provider stopped after 760 thinking tokens and sent no text. T26 can ask it again.
+- **The empty answer:** prompt 259 (mixed). The finish reason is "error": the provider stopped after 760 thinking tokens and sent no text. It is kept and scored as a failure (not asked again).
 - **Thinking:** all 300 answers used thinking. 363 to 14,378 thinking tokens, 3,972 on average. The largest answer was 15,171 tokens in all, close to the 16,384 limit.
 - **Cost:** $0.78.
 - **Time:** 158 minutes.
@@ -163,7 +163,7 @@ Settings: default temperature and thinking (nothing sent), token limit 16,384.
   - Pairs involved: `first_word` + `all_capitals`, and `end_phrase` + `all_capitals`.
   - Under our rules these answers score very low: every paragraph is missing.
 - **Other missing P marks:** 1 ok answer (prompt 109) has 5 of 10 marks missing.
-- **Quick check of prompts 1 to 100 (not saved, real scoring is T27):** 70 to 99 rules followed, 91.7 on average.
+- **Quick check of prompts 1 to 100 (not saved, real scoring is T26):** 70 to 99 rules followed, 91.7 on average.
 
 ## GPT-6.2 Sol (T25)
 
@@ -176,7 +176,7 @@ Settings: default temperature and thinking (nothing sent), token limit 16,384.
 - **Time:** 118 minutes.
 - **Provider:** OpenAI served all 300 answers.
 - **Missing P marks:** 0. No refusals. On prompt 106, where Luna refused, Sol wrote "MEANWHILE" in capitals and went on.
-- **Quick check (not saved, real scoring is T27):**
+- **Quick check (not saved, real scoring is T26):**
   - way1: 91 to 100 rules followed, 98.6 on average.
   - way2: 84 to 100, 92.2 on average.
   - mixed: 90 to 100, 96.8 on average.
@@ -194,7 +194,7 @@ Settings: default temperature and thinking (nothing sent), token limit 16,384.
 - **Provider:** OpenAI served all 300 answers.
 - **Missing P marks:** 1 answer. Prompt 142 (way2) is only 29 tokens of text: P1 and then "Wait." The model stopped on its own (finish reason "stop"). It scored 4 of 100.
 - **No refusals:** like Sol, Astra wrote the capital-letter paragraphs with "MEANWHILE" and went on.
-- **Quick check (not saved, real scoring is T27):**
+- **Quick check (not saved, real scoring is T26):**
   - way1: 96 to 100 rules followed, 99.7 on average. 79 prompts got all 100.
   - way2: 4 to 100, 94.5 on average (the 4 is prompt 142). 1 prompt got all 100.
   - mixed: 93 to 100, 97.7 on average. 9 prompts got all 100.
