@@ -108,7 +108,9 @@ def number_format(par, n):
     small_words = re.findall(r"\b(" + "|".join(SMALL) + r")\b", p)
     big_words = re.findall(r"\b(" + "|".join(BIG) + r")\b", p)
     # wrong: a digit below 10 (for example 3), or a number word for 10 and above (for example twelve)
-    wrong = [d for d in digits if int(d) < 10] + big_words
+    # below 10 = 1 digit after leading zeros are removed. no int(), because a very long
+    # digit run (a runaway answer in T26) is too long for int()
+    wrong = [d for d in digits if len(d.lstrip("0") or "0") == 1] + big_words
     return len(digits) + len(small_words) >= n and not wrong
 
 
